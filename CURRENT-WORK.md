@@ -1,40 +1,34 @@
-# Experiment 001 – föreslagen nästa slice: Fas 7 / E001-AUTHN-001
+# Experiment 001 – föreslagen nästa slice: Fas 7 / E001-DPOP-001
 
-Uppdaterad: 2026-09-10. Status: `proposal`; implementation `not started`.
+Uppdaterad: 2026-12-04. Status: `experimental`; nästa slice ej påbörjad.
 
-**Avslutat utgångsläge:** [Fas 6 core closeout](docs/experiments/001-version-bound-direct-api-flow-phase-6-report.md)
-är verifierad. Experiment 001 är **`styrkt` inom core-scope**: två rena oberoende
-körningar, 66/66 pass vardera, giltiga evidenspaket och inga stabila skillnader.
-Se [PROJECT-STATE.md](PROJECT-STATE.md). Ingen core-evidens återstår.
-Denna nästa slice är en rekommendation och har inte implementerats.
+**Utgångsläge:** Fas 6 core är `styrkt` inom sitt avgränsade scope. Fas 7:s
+`E001-AUTHN-001` har verifierats i lokal syntetisk arbetskopia: nio varianter,
+oberoende validerad och läckageskannad evidens samt 64 gröna tester. Se
+[arbetsunderlaget](docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md)
+och [PROJECT-STATE.md](PROJECT-STATE.md). Det är ingen ny core-closeout eller
+produktionsprofil.
 
-## Nästa enda verifierbara fråga
+## Nästa verifierbara fråga
 
-Nekar den befintliga authorization-server-testdubbeln samtliga nio redan
-specificerade assertionvarianter i `E001-AUTHN-001`, med korrekt kategori och
-utan tokenutfärdande, och kan replay särskiljas inom experimentets lokala regel?
+Kan de 18 redan specificerade token-/resource-proof- och schemeförväxlings-
+varianterna i `E001-DPOP-001` observeras och bedömas oberoende, med korrekta
+beslut, säker evidens och positiv återhämtning? Utgå från
+[experimentets scenarioorakel](docs/experiments/001-version-bound-direct-api-flow.md#5-scenario--och-förväntansmatris)
+och [Fas 7-planen](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md#fas-7--extended-efter-core).
+Kraven och profilerna är syntetiska experimentval, inte Inera-krav.
 
-**Specificerat – Experiment 001:** använd befintligt variantregister och
-extended-orakel i [specifikationen](docs/experiments/001-version-bound-direct-api-flow.md#5-scenario--och-förväntansmatris)
-och [planens Fas 7](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md#fas-7--extended-efter-core).
-Kraven är projektets syntetiska experimentkrav, inte Inera-krav. Bevara att
-assertionens `jti`-single-use är en uttrycklig lokal experimentregel.
+## Avgränsning
 
-## Föreslaget scope och acceptans
-
-- Avgränsa arbetet till befintligt `E001-AUTHN-001` och dess nio varianter;
-  återanvänd den redan OBS-använda `bad-signature`-byggaren.
-- Behåll core-orakel, kontrakt, tidsgränser och releaseartefakter. Lägg till
-  endast nödvändig extended-evidens och oberoende kontroll av de befintliga kraven.
-- Kräv positiv återhämtning och relevanta negativa/replay-/claimkontroller,
-  full befintlig verification suite och säkert validerat evidenspaket.
-- Rapportera extended-resultatet separat. En eventuell samtidig core-falsifiering
-  ska bedömas enligt originalkriterierna, inte döljas av tidigare grönt closeout.
-- Uppdatera operativ state vid sliceavslut. Ingen produktionsprofil eller
-  långlivad ADR följer automatiskt av ett lyckat resultat.
-
-## Utanför slicen
-
-Ingen Experiment 002-implementation, nya scenario-id:n, fulla övriga extended-
-scenarier, gateway, Kubernetes, service mesh, legacyadapter, ny IAM-arkitektur,
-extern IdP/katalog, större refaktorering eller generell researchomstart.
+- Inventera befintlig DPoP-kod, variantregister, orakel och evidens innan
+  minsta nödvändiga implementation väljs. Återanvänd core OBS-stimulus där lämpligt.
+- Behåll core-orakel, kontrakt, tidsgränser och historiska releaseartefakter;
+  behandla eventuella core-falsifieringar enligt ursprungliga kriterier.
+- Testa positiva, negativa och relevanta felutfall; validera oberoende säkra
+  observationskanaler och redovisa full suite och begränsningar.
+- Bevara att JDK:s retrybeteende endast är verifierat för testade situationer.
+  Se [retry-researchen](docs/research/008-jdk-httpclient-retry-scope.md).
+- Övriga extended-scenarier, ny infrastruktur och produktionsbeslut ligger
+  utanför slicen. Aktuella Inera-/RAR- och PQC-frågor finns i
+  [research 006](docs/research/006-inera-rivta-update-2026.md) och
+  [research 007](docs/research/007-post-quantum-transition.md).

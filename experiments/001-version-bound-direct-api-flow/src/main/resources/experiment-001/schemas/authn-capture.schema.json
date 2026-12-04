@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:authn-capture:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "variant",
+    "privateCapture",
+    "status",
+    "channels"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9._-]{1,64}$"
+    },
+    "variant": {
+      "enum": [
+        "replayed-jti",
+        "wrong-iss",
+        "wrong-sub",
+        "wrong-audience",
+        "expired",
+        "not-yet-valid",
+        "bad-signature",
+        "disallowed-algorithm",
+        "missing-jti"
+      ]
+    },
+    "privateCapture": {
+      "type": "string",
+      "pattern": "^CAPTURE-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive"
+      ]
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "stage",
+          "sha256",
+          "hitCount",
+          "exported",
+          "findings"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "hitCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exported": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canaryId",
+                "fieldClass",
+                "hitCount"
+              ],
+              "properties": {
+                "canaryId": {
+                  "type": "string",
+                  "pattern": "^(CANARY|FIELD)-[A-Za-z0-9-]+$"
+                },
+                "fieldClass": {
+                  "enum": [
+                    "forbidden-field",
+                    "forbidden-value"
+                  ]
+                },
+                "hitCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "minItems": 22,
+      "maxItems": 22
+    }
+  }
+}

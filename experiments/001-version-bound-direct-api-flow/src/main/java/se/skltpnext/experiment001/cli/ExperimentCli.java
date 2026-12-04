@@ -30,6 +30,9 @@ public final class ExperimentCli {
         int exit;
         try {
             exit = execute(args);
+        } catch (ExperimentConfig.MissingRetryConfigurationException e) {
+            System.err.println("experiment-001: required JVM retry flags missing; see experiment README");
+            exit = 2;
         } catch (IllegalArgumentException e) {
             System.err.println("experiment-001: invalid command or argument");
             exit = 64;
@@ -55,6 +58,8 @@ public final class ExperimentCli {
             case "reset-test-state" -> resetTestState(options);
             case "run-scenario" -> runScenario(options);
             case "run-suite" -> runImplementedSuite(options);
+            case "run-authn-extended" -> runAuthnExtended(options);
+            case "validate-authn-extended" -> validateAuthnExtended(options);
             case "collect-evidence" -> collectEvidence(options);
             case "validate-evidence" -> validateEvidence(options);
             case "stop-environment" -> stopEnvironment(options);
@@ -85,6 +90,67 @@ public final class ExperimentCli {
         return passed ? 0 : 2;
     }
 
+    /** Extended AUTHN evidence is separate from the established core evidence directory. */
+    private static int runAuthnExtended(Map<String, String> options) {
+        String runId = required(options, "run-id");
+        Path runtime = ExperimentConfig.runtimeRoot(runId);
+        if (!new ScenarioEngine(runtime, runId).ready()) throw new IllegalStateException("Environment not ready");
+        var capture = new se.skltpnext.experiment001.evidence.ClientAssertionExecutionCapture(runtime, runId);
+        Path evidence = ExperimentConfig.moduleRoot().resolve("target/experiment-001/authn-evidence").resolve(runId);
+        if (Files.exists(evidence)) throw new IllegalStateException("AUTHN evidence destination exists");
+        if (!se.skltpnext.experiment001.scenario.ClientAssertionStimulus.variants().equals(
+                se.skltpnext.experiment001.evidence.ClientAssertionOracle.variants()))
+            throw new IllegalStateException("AUTHN execution and independent oracle variants differ");
+        var outcomes = new java.util.ArrayList<String>();
+        for (String variant : se.skltpnext.experiment001.scenario.ClientAssertionStimulus.variants().stream().sorted().toList()) {
+            Path destination = evidence.resolve(variant);
+            final String result;
+            try { result = capture.capture(variant, destination); }
+            catch (Exception e) { throw new IllegalStateException("AUTHN capture failed", e); }
+            String validated = capture.validate(destination, variant);
+            String outcome = result.equals(validated) ? validated : "inconclusive";
+            System.out.println("E001-AUTHN-001/" + variant + ": " + outcome);
+            outcomes.add(outcome);
+        }
+        String status = authnAggregate(outcomes);
+        System.out.println("authn-extended: " + status);
+        return authnExit(status);
+    }
+
+    private static int validateAuthnExtended(Map<String, String> options) {
+        String runId = required(options, "run-id");
+        Path runtime = ExperimentConfig.runtimeRoot(runId);
+        var capture = new se.skltpnext.experiment001.evidence.ClientAssertionExecutionCapture(runtime, runId);
+        Path evidence = ExperimentConfig.moduleRoot().resolve("target/experiment-001/authn-evidence").resolve(runId);
+        var variants = se.skltpnext.experiment001.evidence.ClientAssertionOracle.variants();
+        try (var paths = Files.list(evidence)) {
+            var entries = paths.toList();
+            if (Files.isSymbolicLink(evidence) || entries.stream().anyMatch(Files::isSymbolicLink)
+                    || !entries.stream().map(p -> p.getFileName().toString()).collect(java.util.stream.Collectors.toSet()).equals(variants)) {
+                System.out.println("authn-extended-validation: inconclusive"); return 2;
+            }
+        } catch (IOException e) {
+            System.out.println("authn-extended-validation: inconclusive"); return 2;
+        }
+        var outcomes = new java.util.ArrayList<String>();
+        for (String variant : variants.stream().sorted().toList()) {
+            String result = capture.validate(evidence.resolve(variant), variant);
+            System.out.println("E001-AUTHN-001/" + variant + ": " + result);
+            outcomes.add(result);
+        }
+        String status = authnAggregate(outcomes);
+        System.out.println("authn-extended-validation: " + status);
+        return authnExit(status);
+    }
+
+    private static String authnAggregate(List<String> outcomes) {
+        if (outcomes.contains("fail")) return "fail";
+        return outcomes.stream().allMatch("pass"::equals) ? "pass" : "inconclusive";
+    }
+    private static int authnExit(String status) {
+        return "pass".equals(status) ? 0 : "fail".equals(status) ? 1 : 2;
+    }
+
     private static int verifyPrerequisites() {
         boolean java = "25.0.4+7-LTS".equals(System.getProperty("java.runtime.version"))
                 && System.getProperty("java.vendor", "").contains("Eclipse Adoptium");
@@ -95,12 +161,14 @@ public final class ExperimentCli {
                 && readText(Path.of(".mvn/wrapper/maven-wrapper.properties"))
                 .contains("wrapperVersion=3.3.4");
         boolean noSourcePrivate = noSourcePrivateMaterial();
+        boolean noRetry = ExperimentConfig.noRetryProcessConfigured();
         boolean loopback = loopbackAvailable();
-        boolean pass = java && linuxAmd64 && wrapper && noSourcePrivate && loopback;
+        boolean pass = java && linuxAmd64 && wrapper && noSourcePrivate && noRetry && loopback;
         System.out.println("prerequisite-checks: runtime=" + outcome(java)
                 + ", platform=" + outcome(linuxAmd64)
                 + ", wrapper=" + outcome(wrapper)
                 + ", source-private-scan=" + outcome(noSourcePrivate)
+                + ", one-attempt-jvm=" + outcome(noRetry)
                 + ", loopback=" + outcome(loopback));
         System.out.println(pass ? "prerequisites: pass" : "prerequisites: inconclusive");
         return pass ? 0 : 2;

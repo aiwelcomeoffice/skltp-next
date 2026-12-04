@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:authn-stimulus-observation:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "variant",
+    "requestRef",
+    "initialRef",
+    "recoveryRef",
+    "initialStatus",
+    "initialHasToken",
+    "negativeStatus",
+    "negativeHasToken",
+    "category",
+    "authDenials",
+    "tokenIssuances",
+    "recoveryStatus",
+    "recoveryHasToken",
+    "fixtureValid"
+  ],
+  "properties": {
+    "variant": {
+      "enum": [
+        "replayed-jti",
+        "wrong-iss",
+        "wrong-sub",
+        "wrong-audience",
+        "expired",
+        "not-yet-valid",
+        "bad-signature",
+        "disallowed-algorithm",
+        "missing-jti"
+      ]
+    },
+    "requestRef": {
+      "type": "string",
+      "pattern": "^AUTHN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "initialRef": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^AUTHN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "recoveryRef": {
+      "type": "string",
+      "pattern": "^AUTHN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "initialStatus": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "initialHasToken": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "negativeStatus": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "negativeHasToken": {
+      "type": "boolean"
+    },
+    "category": {
+      "enum": [
+        "replay",
+        "relation",
+        "time",
+        "signature",
+        "algorithm",
+        "required-claim",
+        "unclassified",
+        null
+      ]
+    },
+    "authDenials": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokenIssuances": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recoveryStatus": {
+      "type": "integer",
+      "minimum": 100,
+      "maximum": 599
+    },
+    "recoveryHasToken": {
+      "type": "boolean"
+    },
+    "fixtureValid": {
+      "type": "boolean"
+    }
+  }
+}

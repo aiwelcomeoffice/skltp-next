@@ -1,0 +1,100 @@
+[
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "client-attempt",
+    "atEpochMillis": 1796414072181,
+    "attempts": 1,
+    "dependency": "authorization-server"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "client-completion",
+    "atEpochMillis": 1796414072231,
+    "dependency": "authorization-server",
+    "result": "success",
+    "durationMillis": 50,
+    "attempts": 1,
+    "timeoutMillis": 300,
+    "retryBudgetMillis": 350,
+    "failureLocation": "consumer.http.token"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "client-attempt",
+    "atEpochMillis": 1796414072238,
+    "attempts": 1,
+    "dependency": "producer"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "server-arrival",
+    "atEpochMillis": 1796414072243,
+    "durationMillis": 0,
+    "dependency": "producer",
+    "fault": "SLOW",
+    "result": "received"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "business-operation",
+    "atEpochMillis": 1796414072248,
+    "durationMillis": 4,
+    "dependency": "producer",
+    "fault": "SLOW",
+    "result": "executed"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "client-completion",
+    "atEpochMillis": 1796414072538,
+    "dependency": "producer",
+    "result": "timeout",
+    "durationMillis": 299,
+    "attempts": 1,
+    "timeoutMillis": 300,
+    "retryBudgetMillis": 350,
+    "failureLocation": "consumer.http.producer"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "finalized",
+    "atEpochMillis": 1796414072540,
+    "beforeSha256": "a84cfdcd77d9fb3ef328bd1673e46e7a2eb27378c4a9baa95171436129aff46d"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "server-completion",
+    "atEpochMillis": 1796414072849,
+    "durationMillis": 605,
+    "dependency": "producer",
+    "fault": "SLOW",
+    "result": "late-response-sent"
+  },
+  {
+    "runId": "phase4-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "producer-slow",
+    "kind": "drained",
+    "atEpochMillis": 1796414072850,
+    "scenarioDurationMillis": 729,
+    "afterSha256": "a84cfdcd77d9fb3ef328bd1673e46e7a2eb27378c4a9baa95171436129aff46d",
+    "beforeSha256": "a84cfdcd77d9fb3ef328bd1673e46e7a2eb27378c4a9baa95171436129aff46d",
+    "hostLoadAverage": 1.85791015625
+  }
+]

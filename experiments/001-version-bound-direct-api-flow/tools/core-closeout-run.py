@@ -34,7 +34,13 @@ def main():
               "startedUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
               "cleanBefore": True, "targetAbsentBefore": True,
               "javaSha256": hashlib.sha256(java.read_bytes()).hexdigest(), "commands": []}
-    cli = [str(java), "-jar", "target/experiment-001-cli.jar"]
+    # Preserve the original invocation for historical revisions; newer sources
+    # explicitly require process-level one-attempt settings before networking.
+    config = module / "src/main/java/se/skltpnext/experiment001/ExperimentConfig.java"
+    flags = (["-Djdk.httpclient.redirects.retrylimit=1", "-Djdk.httpclient.disableRetryConnect=true",
+              "-Djdk.httpclient.enableAllMethodRetry=false"]
+             if "requireNoRetryConfiguration" in config.read_text() else [])
+    cli = [str(java), *flags, "-jar", "target/experiment-001-cli.jar"]
     runtime = module / "target/experiment-001/runtime" / run_id
     evidence = module / "target/experiment-001/evidence" / run_id
 
@@ -42,7 +48,8 @@ def main():
         with (output / log).open("ab") as stream:
             result = subprocess.run(args, cwd=module, stdout=stream, stderr=subprocess.STDOUT)
         record["commands"].append({"argv": args, "log": log, "exit": result.returncode})
-        print(f"{args[0] if len(args) < 4 else args[3]}: exit {result.returncode}", flush=True)
+        label = args[args.index("-jar") + 2] if "-jar" in args else args[0]
+        print(f"{label}: exit {result.returncode}", flush=True)
         if required and result.returncode:
             raise RuntimeError(f"Command failed; see {log}")
         return result.returncode

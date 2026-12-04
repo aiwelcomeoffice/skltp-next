@@ -26,6 +26,7 @@ public final class PhaseFourScenarioRunner {
     private final RuntimeEnvironment.EnvironmentInfo environment;
     private final HttpClient control;
     public PhaseFourScenarioRunner(Path root, String run) {
+        ExperimentConfig.requireNoRetryConfiguration();
         this.root = root; this.run = run;
         environment = RuntimeEnvironment.read(root);
         control = HttpClient.newBuilder().sslContext(TlsMaterial.clientContext(root)).build();

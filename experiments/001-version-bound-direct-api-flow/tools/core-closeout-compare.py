@@ -98,7 +98,9 @@ def inspect_run(directory):
         "freshState": all(record[k] for k in ("targetAbsentBefore", "runtimeAbsentBeforePrepare", "evidenceAbsentBeforePrepare")),
         "stoppedAndPrivateRemoved": record["serverStopped"] and record["privateStateRemoved"],
         "fullValidationBeforeStop": record["fullValidationExit"] == 0,
-        "suitePassed": any(c["argv"][3:4] == ["run-suite"] and c["exit"] == 0 for c in record["commands"]),
+        "suitePassed": any("-jar" in c["argv"] and c["argv"][c["argv"].index("-jar") + 1:c["argv"].index("-jar") + 3]
+                           == ["target/experiment-001-cli.jar", "run-suite"] and c["exit"] == 0
+                           for c in record["commands"]),
         "completeCore": len(expected) == 66 and len({v["scenarioId"] for v in catalog}) == 18 and set(results) == expected,
         "allResultsPass": all(v["status"] == "pass" and v["runId"] == manifest["runId"] for v in results.values()),
         "packagePass": manifest["status"] == "pass" and read(root / "completeness.json")["complete"],

@@ -104,6 +104,30 @@ public final class ExperimentConfig {
         IMPLEMENTED_VARIANTS = Set.copyOf(variants);
     }
 
+    /** JDK 25 requires these experimental settings at JVM startup to bound retries. */
+    public static boolean noRetryProcessConfigured() {
+        var arguments = java.lang.management.ManagementFactory.getRuntimeMXBean().getInputArguments();
+        var expected = java.util.Map.of(
+                "jdk.httpclient.redirects.retrylimit", "1",
+                "jdk.httpclient.disableRetryConnect", "true",
+                "jdk.httpclient.enableAllMethodRetry", "false");
+        for (var entry : expected.entrySet()) {
+            String prefix = "-D" + entry.getKey() + "=";
+            var supplied = arguments.stream().filter(arg -> arg.startsWith(prefix)).toList();
+            if (supplied.size() != 1 || !supplied.getFirst().equals(prefix + entry.getValue())
+                    || !entry.getValue().equals(System.getProperty(entry.getKey()))) return false;
+        }
+        return true;
+    }
+
+    public static void requireNoRetryConfiguration() {
+        if (!noRetryProcessConfigured()) throw new MissingRetryConfigurationException();
+    }
+
+    public static final class MissingRetryConfigurationException extends IllegalStateException {
+        private MissingRetryConfigurationException() { super("Required experiment JVM retry flags missing"); }
+    }
+
     private ExperimentConfig() {
     }
 

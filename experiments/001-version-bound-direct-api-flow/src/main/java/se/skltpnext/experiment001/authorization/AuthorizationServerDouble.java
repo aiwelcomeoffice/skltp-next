@@ -50,7 +50,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
+import java.time.Clock;
+import java.time.Duration;
 
 public final class AuthorizationServerDouble implements HttpHandler {
     private final Path runtimeRoot;
@@ -58,8 +59,10 @@ public final class AuthorizationServerDouble implements HttpHandler {
     private final URI tokenEndpoint;
     private final CryptoMaterial material;
     private final MetadataStores metadataStores;
+    private final Clock assertionClock;
     private volatile DefaultDPoPSingleUseChecker dpopChecker;
-    private volatile Map<String, Date> assertionReplay;
+    private static final long ASSERTION_CLOCK_SKEW_SECONDS = 2;
+    private volatile AssertionReplayRegistry assertionReplay;
     private DoubleFault fault = DoubleFault.NONE;
     public synchronized void setFault(DoubleFault value) { fault = value; }
     public synchronized void drain() { /* Acquiring the handler lock proves completion. */ }
@@ -67,6 +70,12 @@ public final class AuthorizationServerDouble implements HttpHandler {
 
     public AuthorizationServerDouble(Path runtimeRoot, String runId, URI tokenEndpoint,
                                      CryptoMaterial material) {
+        this(runtimeRoot, runId, tokenEndpoint, material, Clock.systemUTC());
+    }
+
+    public AuthorizationServerDouble(Path runtimeRoot, String runId, URI tokenEndpoint,
+                                     CryptoMaterial material, Clock assertionClock) {
+        this.assertionClock = java.util.Objects.requireNonNull(assertionClock);
         this.runtimeRoot = runtimeRoot;
         this.runId = runId;
         this.tokenEndpoint = tokenEndpoint;
@@ -105,14 +114,32 @@ public final class AuthorizationServerDouble implements HttpHandler {
                         || form.get("scope").size() != 1
                         || !Set.of(ExperimentConfig.SCOPE_READ, ExperimentConfig.SCOPE_INSUFFICIENT)
                         .contains(form.get("scope").getFirst())) {
-                    throw new IllegalArgumentException("unsupported token request profile");
+                    telemetry.decision("authorization-server.request", "request_validation", "deny", "invalid-request");
+                    send(exchange, 400, "application/problem+json",
+                            "{\"type\":\"urn:skltp-next:experiment-001:error:invalid-request\",\"title\":\"Invalid request\",\"status\":400}");
+                    return;
                 }
                 String requestedScope = form.get("scope").getFirst();
-                PrivateKeyJWT authentication = PrivateKeyJWT.parse(form);
-                new CanaryRegistry(runtimeRoot.resolve("private"))
-                        .register("client_assertion", authentication.getClientAssertion().serialize());
                 var currentMetadata = new MetadataStores(runtimeRoot, "authorization-server", telemetry);
-                clientAuthenticationVerifier(currentMetadata).verify(authentication, Set.<Hint>of(), new Context<>());
+                try {
+                    authenticateAssertion(form, currentMetadata);
+                } catch (AssertionRejected rejected) {
+                    // Extended observations contain only an allowlisted reason, never claims or credentials.
+                    if ("E001-AUTHN-001".equals(scenario)
+                            && "extended".equals(exchange.getRequestHeaders().getFirst("X-Experiment-Authn-Observation"))
+                            && variant.matches("AUTHN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")) {
+                        var observation = Map.of("runId", runId, "scenarioId", scenario,
+                                "requestRef", variant, "category", rejected.category);
+                        JsonSupport.validateResource("experiment-001/schemas/authn-validation-phase-7.schema.json",
+                                JsonSupport.MAPPER.valueToTree(observation), "AUTHN validation observation");
+                        JsonSupport.appendJsonLine(runtimeRoot.resolve("events/telemetry/authn-validation.jsonl"), observation);
+                    }
+                    telemetry.decision("authorization-server.client-authentication",
+                            "client_authentication", "deny", "invalid-client-or-proof");
+                    send(exchange, 401, "application/problem+json",
+                            "{\"type\":\"urn:skltp-next:experiment-001:error:invalid-client\",\"title\":\"Invalid client\",\"status\":401}");
+                    return;
+                }
                 telemetry.decision("authorization-server.client-authentication",
                         "client_authentication", "allow", "private-key-jwt-valid");
 
@@ -126,12 +153,19 @@ public final class AuthorizationServerDouble implements HttpHandler {
                 String dpopHeader = exchange.getRequestHeaders().getFirst("DPoP");
                 JWKThumbprintConfirmation confirmation = null;
                 if (dpopHeader != null) {
-                    SignedJWT proof = SignedJWT.parse(dpopHeader);
-                    new CanaryRegistry(runtimeRoot.resolve("private"))
-                            .register("dpop_proof", proof.serialize());
-                    DPoPTokenRequestVerifier proofVerifier = NimbusDpopGate.tokenVerifier(tokenEndpoint, dpopChecker);
-                    confirmation = proofVerifier.verify(
-                            new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof);
+                    try {
+                        SignedJWT proof = SignedJWT.parse(dpopHeader);
+                        new CanaryRegistry(runtimeRoot.resolve("private"))
+                                .register("dpop_proof", proof.serialize());
+                        DPoPTokenRequestVerifier proofVerifier = NimbusDpopGate.tokenVerifier(tokenEndpoint, dpopChecker);
+                        confirmation = proofVerifier.verify(
+                                new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof);
+                    } catch (java.text.ParseException | com.nimbusds.oauth2.sdk.dpop.verifiers.InvalidDPoPProofException e) {
+                        telemetry.decision("authorization-server.sender-constraint", "sender_constraint", "deny", "invalid-dpop-proof");
+                        send(exchange, 401, "application/problem+json",
+                                "{\"type\":\"urn:skltp-next:experiment-001:error:invalid-client\",\"title\":\"Invalid client\",\"status\":401}");
+                        return;
+                    }
                     telemetry.decision("authorization-server.sender-constraint", "sender_constraint",
                             "allow", "dpop-token-proof-valid");
                 }
@@ -156,12 +190,58 @@ public final class AuthorizationServerDouble implements HttpHandler {
                     faultEvent(scenario, variant, "server-completion", System.nanoTime() - arrival, "late-response-disconnected");
                 }
             } catch (Exception e) {
-                telemetry.decision("authorization-server.client-authentication",
-                        "client_authentication", "deny", "invalid-client-or-proof");
-                send(exchange, 401, "application/problem+json",
-                        "{\"type\":\"urn:skltp-next:experiment-001:error:invalid-client\",\"title\":\"Invalid client\",\"status\":401}");
+                telemetry.decision("authorization-server.internal", "internal_error", "deny", "internal-error");
+                send(exchange, 500, "application/problem+json",
+                        "{\"type\":\"urn:skltp-next:experiment-001:error:internal\",\"title\":\"Internal error\",\"status\":500}");
             }
         }
+    }
+
+    /** Categories identify the actual check which rejected the assertion, never caller labels. */
+    private void authenticateAssertion(Map<String, List<String>> form, MetadataStores stores) throws Exception {
+        List<String> presented = form.get("client_assertion");
+        if (presented == null || presented.size() != 1) throw new AssertionRejected("required-claim");
+        final com.nimbusds.jwt.JWT parsed;
+        try { parsed = com.nimbusds.jwt.JWTParser.parse(presented.getFirst()); }
+        catch (java.text.ParseException e) { throw new AssertionRejected("required-claim"); }
+        new CanaryRegistry(runtimeRoot.resolve("private")).register("client_assertion", parsed.serialize());
+        if (!JWSAlgorithm.ES256.equals(parsed.getHeader().getAlgorithm()) || !(parsed instanceof SignedJWT signed))
+            throw new AssertionRejected("algorithm");
+        final JWTClaimsSet claims;
+        try { claims = signed.getJWTClaimsSet(); }
+        catch (java.text.ParseException e) { throw new AssertionRejected("required-claim"); }
+        String id = claims.getJWTID();
+        if (id == null || id.isBlank() || claims.getIssuer() == null || claims.getSubject() == null
+                || claims.getAudience() == null || claims.getAudience().isEmpty()
+                || claims.getExpirationTime() == null)
+            throw new AssertionRejected("required-claim");
+        if (!ExperimentConfig.CLIENT_ID.equals(claims.getIssuer())
+                || !ExperimentConfig.CLIENT_ID.equals(claims.getSubject())
+                || !List.of(tokenEndpoint.toString()).equals(claims.getAudience()))
+            throw new AssertionRejected("relation");
+        Instant now = assertionClock.instant();
+        Date expires = claims.getExpirationTime();
+        Date notBefore = claims.getNotBeforeTime();
+        if (expires.toInstant().isBefore(now.minusSeconds(ASSERTION_CLOCK_SKEW_SECONDS))
+                || (notBefore != null && notBefore.toInstant().isAfter(now.plusSeconds(ASSERTION_CLOCK_SKEW_SECONDS))))
+            throw new AssertionRejected("time");
+        if (assertionReplay.isExpended(id)) throw new AssertionRejected("replay");
+        final PrivateKeyJWT authentication;
+        try { authentication = PrivateKeyJWT.parse(form); }
+        catch (com.nimbusds.oauth2.sdk.ParseException e) { throw new AssertionRejected("required-claim"); }
+        try {
+            clientAuthenticationVerifier(stores).verify(authentication, Set.<Hint>of(), new Context<>());
+        } catch (InvalidClientException e) {
+            if (e == InvalidClientException.BAD_JWT_SIGNATURE) throw new AssertionRejected("signature");
+            throw new AssertionRejected("unclassified");
+        }
+        // The handler is synchronized: replay check and commit form a single operation.
+        assertionReplay.markAccepted(id, expires.toInstant());
+    }
+
+    private static final class AssertionRejected extends Exception {
+        private final String category;
+        private AssertionRejected(String category) { this.category = category; }
     }
 
     public synchronized void reset() {
@@ -169,7 +249,7 @@ public final class AuthorizationServerDouble implements HttpHandler {
             dpopChecker.shutdown();
         }
         dpopChecker = NimbusDpopGate.newChecker();
-        assertionReplay = new ConcurrentHashMap<>();
+        assertionReplay = new AssertionReplayRegistry(assertionClock, Duration.ofSeconds(ASSERTION_CLOCK_SKEW_SECONDS));
         fault = DoubleFault.NONE;
     }
 
@@ -247,14 +327,14 @@ public final class AuthorizationServerDouble implements HttpHandler {
             @Override
             public boolean isExpended(JWTID jti, ClientID clientId,
                                       ClientAuthenticationMethod method, Context<Void> context) {
-                Date expires = assertionReplay.get(jti.getValue());
-                return expires != null && expires.after(new Date());
+                return assertionReplay.isExpended(jti.getValue());
             }
 
             @Override
             public void markExpended(JWTID jti, Date expiration, ClientID clientId,
                                      ClientAuthenticationMethod method, Context<Void> context) {
-                assertionReplay.put(jti.getValue(), expiration);
+                // Nimbus invokes this before our stricter local time checks. The handler
+                // commits the identifier after those checks have passed instead.
             }
         };
         return new ClientAuthenticationVerifier<>(selector,

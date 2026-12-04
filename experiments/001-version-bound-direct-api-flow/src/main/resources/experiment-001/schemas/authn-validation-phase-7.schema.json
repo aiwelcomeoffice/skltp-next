@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:authn-validation-phase-7:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "scenarioId",
+    "category",
+    "requestRef"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "scenarioId": {
+      "const": "E001-AUTHN-001"
+    },
+    "category": {
+      "enum": [
+        "replay",
+        "relation",
+        "time",
+        "signature",
+        "algorithm",
+        "required-claim",
+        "unclassified"
+      ]
+    },
+    "requestRef": {
+      "type": "string",
+      "pattern": "^AUTHN-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    }
+  }
+}

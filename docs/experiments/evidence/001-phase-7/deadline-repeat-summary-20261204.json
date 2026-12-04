@@ -1,0 +1,32 @@
+[
+  {
+    "attempt": 1,
+    "testSummary": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.17 s -- in se.skltpnext.experiment001.scenario.PhaseFourFaultTest",
+    "build": "success",
+    "logSha256": "b412182aad1e26cfc79e509734a9915a7640621bdf5992384f626f79cd686719"
+  },
+  {
+    "attempt": 2,
+    "testSummary": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.03 s -- in se.skltpnext.experiment001.scenario.PhaseFourFaultTest",
+    "build": "success",
+    "logSha256": "c2b5aeb72a289be687a97ba48c0ea024847ec79e9f61e678bf48369707ec0113"
+  },
+  {
+    "attempt": 3,
+    "testSummary": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 10.83 s -- in se.skltpnext.experiment001.scenario.PhaseFourFaultTest",
+    "build": "success",
+    "logSha256": "12c1ee7a55c2a9a93c5b8248d4627c0cd6e3cc7fecd96457575a0c9c0b9a8137"
+  },
+  {
+    "attempt": 4,
+    "testSummary": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.38 s -- in se.skltpnext.experiment001.scenario.PhaseFourFaultTest",
+    "build": "success",
+    "logSha256": "699ed7d3928a74ee1e35f7062bb41e2cbfee90b70d8bafd4faa496d0718314ce"
+  },
+  {
+    "attempt": 5,
+    "testSummary": "[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 11.70 s -- in se.skltpnext.experiment001.scenario.PhaseFourFaultTest",
+    "build": "success",
+    "logSha256": "a16be14d6b71a3700a1051d578f5299068fd37606705bcf17526ee6ad03f8f52"
+  }
+]

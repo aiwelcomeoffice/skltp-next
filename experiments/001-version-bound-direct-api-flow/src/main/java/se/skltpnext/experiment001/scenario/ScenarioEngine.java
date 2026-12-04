@@ -39,6 +39,7 @@ public final class ScenarioEngine {
     private final HttpClient controlClient;
 
     public ScenarioEngine(Path runtimeRoot, String runId) {
+        ExperimentConfig.requireNoRetryConfiguration();
         this.runtimeRoot = runtimeRoot;
         this.runId = runId;
         environment = RuntimeEnvironment.read(runtimeRoot);

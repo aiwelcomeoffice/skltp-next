@@ -65,7 +65,15 @@ Ange den lokala JDK-katalogen utan att använda `latest`:
 ```bash
 export EXP001_JAVA_HOME=/absolute/path/to/temurin-25.0.4+7
 export JAVA_HOME="$EXP001_JAVA_HOME"
+EXP001_JAVA_FLAGS=(-Djdk.httpclient.redirects.retrylimit=1
+                   -Djdk.httpclient.disableRetryConnect=true
+                   -Djdk.httpclient.enableAllMethodRetry=false)
 ```
+
+Flaggorna begränsar den pinnade experiment-JVM:ns automatiska HTTP-återförsök.
+De måste anges vid JVM-start: nätverksmiljön och scenarioköraren nekar start om
+de saknas. De är ett lokalt experimentvillkor, inte en produktionspolicy. Se
+[research om JDK-klienten](../../docs/research/008-jdk-httpclient-retry-scope.md).
 
 Wrappern pinnar Maven `3.9.16`, Maven Wrapper `3.3.4` samt båda
 distributionschecksummerna i `.mvn/wrapper/maven-wrapper.properties`.
@@ -87,16 +95,16 @@ Verifiera därefter runtime, plattform, wrapperkonfiguration, källträd och
 loopback:
 
 ```bash
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar verify-prerequisites
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar verify-prerequisites
 ```
 
 ## Förbered och validera fixtures
 
 ```bash
 export RUN_ID=phase5-verification
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar prepare-fixtures \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar prepare-fixtures \
   --run-id "$RUN_ID" --release 1.0.0 --parameters 1.0.0
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar validate \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate \
   --run-id "$RUN_ID"
 ```
 
@@ -109,7 +117,7 @@ ignorerade `target/experiment-001/runtime/$RUN_ID/private/`.
 Starta harnessen i bakgrunden och fånga den säkra konsolkanalen:
 
 ```bash
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar start-environment \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar start-environment \
   --run-id "$RUN_ID" \
   > "target/experiment-001/runtime/$RUN_ID/console.log" 2>&1 &
 ```
@@ -119,10 +127,10 @@ kräv därefter ett grönt slutresultat:
 
 ```bash
 for attempt in 1 2 3 4 5; do
-  "$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar check-readiness \
+  "$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar check-readiness \
     --run-id "$RUN_ID" && break
 done
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar check-readiness \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar check-readiness \
   --run-id "$RUN_ID"
 ```
 
@@ -133,7 +141,7 @@ replaystate och policy samt tidigare evidens för just den kombinationen.
 Båda producentrevisionerna förblir separata lyssnare. Kör sekventiellt:
 
 ```bash
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar run-suite \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-suite \
   --run-id "$RUN_ID" --through-phase 5
 ```
 
@@ -141,7 +149,7 @@ Kommandot kör exakt 66 kombinationer och avslutas med exit 0 endast om alla
 fick `pass`. En enskild variant kan köras med:
 
 ```bash
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar run-scenario \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-scenario \
   --run-id "$RUN_ID" --scenario E001-DIS-002 --variant baseline
 ```
 
@@ -157,9 +165,9 @@ separat och verifiera hostläget innan en ny körning. Samla även underlag för
 Samla och validera innan privat runtime-state tas bort:
 
 ```bash
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar collect-evidence \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar collect-evidence \
   --run-id "$RUN_ID"
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar validate-evidence \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate-evidence \
   --run-id "$RUN_ID"
 ```
 
@@ -234,7 +242,7 @@ Stop är idempotent, verifierar att PID hör till experimentets CLI och tar bort
 privat runtime-state men bevarar resultat och evidens:
 
 ```bash
-"$EXP001_JAVA_HOME/bin/java" -jar target/experiment-001-cli.jar stop-environment \
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar stop-environment \
   --run-id "$RUN_ID"
 ```
 
@@ -302,3 +310,37 @@ Arkivet innehåller bygg-/CLI-loggar och Surefire-rapporter samt paketens alla
 manifestposter. Den privata canaryskanningen kan inte upprepas offline efter
 cleanup; dess fulla validering före stop är registrerad per körning. Ett nytt
 end-to-end-bevis kräver därför nya rena körningar enligt ovan.
+
+## Pågående Fas 7: klientassertionsvarianter
+
+Status: `experimental`, under verifiering. Kommandona nedan kör endast de nio
+redan specificerade `E001-AUTHN-001`-varianterna och lämnar core-svitens
+resultat och evidenskatalog oförändrade. Förbered, validera och starta först
+en miljö med samma steg som ovan, inklusive fångad serverkonsol `console.log`.
+Använd ett nytt `RUN_ID`; en befintlig AUTHN-evidenskatalog skrivs inte över.
+
+```bash
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-authn-extended \
+  --run-id "$RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate-authn-extended \
+  --run-id "$RUN_ID"
+```
+
+Varje variant fångar deklarerade händelsekanaler, konsoler, negativt HTTP-svar
+och en säker observationssammanfattning. Källbytes och canaryregister fryses
+under privat runtime-state och skannas före export till
+`target/experiment-001/authn-evidence/$RUN_ID/`. Skanningsträffar behålls
+privat och ger `fail`; saknad kanal, ogiltigt manifest eller fel checksumma ger
+`inconclusive`. Valideraren läser exporterade bytes på nytt, skannar mot de
+privata frysta registren och kör det oberoende oraklet. Full validering måste
+ske **före** `stop-environment`, eftersom stop tar bort privat runtime-state.
+En partiell eller avbruten körning kan inte återanvända samma evidenskatalog;
+bevara dess underlag för granskning och använd ett nytt `RUN_ID` för ny körning.
+
+För denna lokala JDK 25-harness krävs även de tre `EXP001_JAVA_FLAGS` som anges
+ovan för varje process som startar nätverksmiljön eller kör scenarier. Vid en
+abrupt stängning kan JDK-klienten annars göra ett dolt återförsök trots ett
+enda applikationsanrop. De pinnade flaggorna påverkar hela JVM-processen och
+begränsar även redirects; de är inte en produktionsrekommendation. Ett
+serverräknat GET-/POST-test kontrollerar den specifika felvägen. Äldre Fas 6-
+rapportering gäller dess dåvarande, specificerade slow-/503-scenarier.

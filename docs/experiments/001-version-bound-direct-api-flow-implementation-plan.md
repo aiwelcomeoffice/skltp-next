@@ -994,7 +994,8 @@ samt konsistenta stabila observationer. Se
 [Fas 6-rapporten](001-version-bound-direct-api-flow-phase-6-report.md) och dess
 bevarade evidenspaket. Tidigare fasrapporter bevaras som historiska observationer.
 
-Nästa enda föreslagna slice är **Fas 7:s `E001-AUTHN-001`**, avgränsad i
-[CURRENT-WORK.md](../../CURRENT-WORK.md). Extended är inte verifierat och krävs
-inte för core-exit. Statusuppdateringen ändrar inte ursprungliga orakel och
+`E001-AUTHN-001` är verifierat i lokal arbetskopia; se
+[Fas 7-underlaget](001-version-bound-direct-api-flow-phase-7-progress.md). Nästa
+föreslagna slice är `E001-DPOP-001`, avgränsad i [CURRENT-WORK.md](../../CURRENT-WORK.md).
+Övriga extended-scenarier är inte verifierade och krävs inte för core-exit. Statusuppdateringen ändrar inte ursprungliga orakel och
 innebär inget produktionsbeslut.

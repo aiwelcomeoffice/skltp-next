@@ -56,6 +56,7 @@ public final class Consumer {
     }
 
     public Consumer(Path runtimeRoot, String runId, boolean observeFaults, ObservationStimulus stimulus) {
+        ExperimentConfig.requireNoRetryConfiguration();
         this.observationStimulus = stimulus;
         this.observeFaults = observeFaults;
         this.runtimeRoot = runtimeRoot;
@@ -187,7 +188,7 @@ public final class Consumer {
                 new CanaryRegistry(runtimeRoot.resolve("private"))
                         .register("dpop_proof", resourceProof.serialize());
                 String proof = observationStimulus == ObservationStimulus.BAD_RESOURCE_SIGNATURE
-                        ? badSignature(resourceProof.serialize()) : resourceProof.serialize();
+                        ? se.skltpnext.experiment001.fixtures.SignedJwtFaults.badSignature(resourceProof.serialize()) : resourceProof.serialize();
                 new CanaryRegistry(runtimeRoot.resolve("private")).register("dpop_proof", proof);
                 requestBuilder.header("DPoP", proof);
             }
@@ -261,7 +262,7 @@ public final class Consumer {
 
         Map<String, List<String>> form = new LinkedHashMap<>(authentication.toParameters());
         if (observationStimulus == ObservationStimulus.BAD_ASSERTION_SIGNATURE) {
-            String assertion = badSignature(authentication.getClientAssertion().serialize());
+            String assertion = se.skltpnext.experiment001.fixtures.SignedJwtFaults.badSignature(authentication.getClientAssertion().serialize());
             form.put("client_assertion", List.of(assertion));
             new CanaryRegistry(runtimeRoot.resolve("private")).register("client_assertion", assertion);
         }
@@ -301,7 +302,9 @@ public final class Consumer {
         long start = System.nanoTime();
         String outcome = "success";
         try {
-            var response = sendCaptured(request);
+            var response = DeadlineHttpExchange.send(httpClient, request, start, java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(300));
+            se.skltpnext.experiment001.telemetry.ObservationContext.externalResponse(runtimeRoot,
+                    response.statusCode(), response.body(), response.headers().firstValue("WWW-Authenticate").orElse(""));
             if (response.statusCode() == 503) { outcome = "unavailable"; throw new DependencyFailure(dependency, outcome); }
             return response;
         } catch (java.net.http.HttpTimeoutException e) {
@@ -310,6 +313,15 @@ public final class Consumer {
         } catch (java.io.IOException e) {
             outcome = "transport-error";
             throw new DependencyFailure(dependency, outcome);
+        } catch (InterruptedException e) {
+            outcome = "interrupted";
+            Thread.currentThread().interrupt();
+            throw e;
+        } catch (DependencyFailure e) {
+            throw e;
+        } catch (RuntimeException e) {
+            outcome = "harness-error";
+            throw e;
         } finally {
             long elapsed = (System.nanoTime() - start) / 1_000_000;
             PhaseFourEvents.record(runtimeRoot, runId, scenario, variant,
@@ -329,12 +341,6 @@ public final class Consumer {
         se.skltpnext.experiment001.telemetry.ObservationContext.externalResponse(runtimeRoot,
                 response.statusCode(), response.body(), response.headers().firstValue("WWW-Authenticate").orElse(""));
         return response;
-    }
-
-    private static String badSignature(String jwt) {
-        int start = jwt.lastIndexOf('.') + 1;
-        char changed = jwt.charAt(start) == 'A' ? 'B' : 'A';
-        return jwt.substring(0, start) + changed + jwt.substring(start + 1);
     }
 
     private boolean internalDetailAbsent(String body) throws Exception {

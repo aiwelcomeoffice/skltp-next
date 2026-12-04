@@ -1,0 +1,66 @@
+[
+  {
+    "runId": "phase5-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "token-slow",
+    "kind": "client-attempt",
+    "atEpochMillis": 1796413663209,
+    "attempts": 1,
+    "dependency": "authorization-server"
+  },
+  {
+    "runId": "phase5-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "token-slow",
+    "kind": "server-arrival",
+    "atEpochMillis": 1796413663214,
+    "fault": "SLOW",
+    "result": "received",
+    "durationMillis": 0,
+    "dependency": "authorization-server"
+  },
+  {
+    "runId": "phase5-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "token-slow",
+    "kind": "client-completion",
+    "atEpochMillis": 1796413663509,
+    "durationMillis": 299,
+    "attempts": 1,
+    "timeoutMillis": 300,
+    "retryBudgetMillis": 350,
+    "failureLocation": "consumer.http.token",
+    "dependency": "authorization-server",
+    "result": "timeout"
+  },
+  {
+    "runId": "phase5-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "token-slow",
+    "kind": "finalized",
+    "atEpochMillis": 1796413663511,
+    "beforeSha256": "8488597fc529d5c80436fd904af0265ecb30dc01ec367207fcb357bea576f04f"
+  },
+  {
+    "runId": "phase5-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "token-slow",
+    "kind": "server-completion",
+    "atEpochMillis": 1796413663820,
+    "fault": "SLOW",
+    "result": "late-response-sent",
+    "durationMillis": 605,
+    "dependency": "authorization-server"
+  },
+  {
+    "runId": "phase5-integration-test",
+    "scenarioId": "E001-DEP-001",
+    "variantId": "token-slow",
+    "kind": "drained",
+    "atEpochMillis": 1796413663867,
+    "beforeSha256": "8488597fc529d5c80436fd904af0265ecb30dc01ec367207fcb357bea576f04f",
+    "hostLoadAverage": 1.81298828125,
+    "scenarioDurationMillis": 718,
+    "afterSha256": "8488597fc529d5c80436fd904af0265ecb30dc01ec367207fcb357bea576f04f"
+  }
+]

@@ -212,6 +212,8 @@
         <version>3.5.6</version>
         <configuration>
           <useModulePath>false</useModulePath>
+          <!-- Process-level settings are pinned at JVM startup, not set dynamically. -->
+          <argLine>-Djdk.httpclient.redirects.retrylimit=1 -Djdk.httpclient.disableRetryConnect=true -Djdk.httpclient.enableAllMethodRetry=false</argLine>
         </configuration>
       </plugin>
     </plugins>

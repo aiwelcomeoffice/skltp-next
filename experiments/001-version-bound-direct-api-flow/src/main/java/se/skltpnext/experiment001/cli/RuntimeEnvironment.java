@@ -27,10 +27,17 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class RuntimeEnvironment {
     private final Path runtimeRoot;
     private final String runId;
+    private final java.time.Clock assertionClock;
 
     public RuntimeEnvironment(Path runtimeRoot, String runId) {
+        this(runtimeRoot, runId, java.time.Clock.systemUTC());
+    }
+
+    /** Test-only clock injection affects local assertion time and replay checks, not Nimbus time. */
+    public RuntimeEnvironment(Path runtimeRoot, String runId, java.time.Clock assertionClock) {
         this.runtimeRoot = runtimeRoot;
         this.runId = runId;
+        this.assertionClock = java.util.Objects.requireNonNull(assertionClock);
     }
 
     public void serve() {
@@ -54,6 +61,7 @@ public final class RuntimeEnvironment {
 
     /** Starts the same environment without blocking so integration tests can own its lifecycle. */
     public RunningEnvironment start() {
+        ExperimentConfig.requireNoRetryConfiguration();
         HttpsServer authorizationServer = null;
         HttpsServer producerServer = null;
         HttpsServer secondServer = null;
@@ -80,7 +88,7 @@ public final class RuntimeEnvironment {
             MetadataStores.writeSigned(runtimeRoot, "service", nextService, material.metadataKey());
             stores.discover();
             AuthorizationServerDouble authorization = new AuthorizationServerDouble(
-                    runtimeRoot, runId, tokenEndpoint, material);
+                    runtimeRoot, runId, tokenEndpoint, material, assertionClock);
             ProducerDouble producer = new ProducerDouble(runtimeRoot, runId, producerEndpoint);
             ProducerDouble secondProducer = new ProducerDouble(runtimeRoot, runId, secondEndpoint, "PRODUCER-ENDPOINT-REV-2");
             String warmUpToken = authorization.warmUpSecurityLibraries();
