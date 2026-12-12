@@ -125,6 +125,7 @@ public final class ExperimentConfig {
     }
 
     public static final class MissingRetryConfigurationException extends IllegalStateException {
+        private static final long serialVersionUID = 1L;
         private MissingRetryConfigurationException() { super("Required experiment JVM retry flags missing"); }
     }
 

@@ -87,13 +87,13 @@ class DeadlineHttpExchangeTest {
                 assertFalse(failure instanceof HttpTimeoutException, method);
                 assertEquals(before + 1, dropped.get(), method + " must reach server only once");
             }
-            try (var unused = new ServerSocket(0)) {
-                int port = unused.getLocalPort();
-                unused.close();
-                var unavailable = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port)).timeout(Duration.ofMillis(300)).GET().build();
-                var failure = assertThrows(java.io.IOException.class, () -> DeadlineHttpExchange.send(client, unavailable, System.nanoTime(), TimeUnit.MILLISECONDS.toNanos(300)));
-                assertFalse(failure instanceof HttpTimeoutException, "connection failure must not be relabeled timeout");
+            int unusedPort;
+            try (var socket = new ServerSocket(0)) {
+                unusedPort = socket.getLocalPort();
             }
+            var unavailable = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + unusedPort)).timeout(Duration.ofMillis(300)).GET().build();
+            var failure = assertThrows(java.io.IOException.class, () -> DeadlineHttpExchange.send(client, unavailable, System.nanoTime(), TimeUnit.MILLISECONDS.toNanos(300)));
+            assertFalse(failure instanceof HttpTimeoutException, "connection failure must not be relabeled timeout");
         } finally { server.stop(0); executor.shutdownNow(); }
     }
 }

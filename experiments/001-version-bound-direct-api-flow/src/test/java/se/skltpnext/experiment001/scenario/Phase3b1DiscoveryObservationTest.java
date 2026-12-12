@@ -13,7 +13,7 @@ class Phase3b1DiscoveryObservationTest {
     @Test @Timeout(90)
     void signedSecondRevisionReachesSecondReceiverWithoutChangingConsumerInputs() {
         CryptoMaterial.generate(runtime); TlsMaterial.generate(runtime);
-        try (var ignored = new RuntimeEnvironment(runtime, "phase3-discovery").start()) {
+        try (var _ = new RuntimeEnvironment(runtime, "phase3-discovery").start()) {
             var engine = new ScenarioEngine(runtime, "phase3-discovery");
             assertTrue(engine.ready());
             assertTrue(engine.run("E001-DIS-002", "baseline").passed());

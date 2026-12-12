@@ -17,7 +17,7 @@ class ClientAssertionExecutionCaptureTest {
         Path root = temp.resolve("runtime");
         CryptoMaterial.generate(root); TlsMaterial.generate(root);
         Files.writeString(root.resolve("console.log"), "");
-        try (var environment = new RuntimeEnvironment(root, "capture-test").start()) {
+        try (var _ = new RuntimeEnvironment(root, "capture-test").start()) {
             Path result = temp.resolve("evidence/wrong-sub");
             assertEquals("pass", new ClientAssertionExecutionCapture(root, "capture-test").capture("wrong-sub", result));
             var manifest = JsonSupport.MAPPER.readTree(result.resolve("capture.json").toFile());

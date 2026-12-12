@@ -18,7 +18,7 @@ class PhaseFourFaultTest {
         Path runtime = temporary.resolve("runtime");
         CryptoMaterial.generate(runtime); TlsMaterial.generate(runtime);
         var failures = new ArrayList<String>();
-        try (var environment = new RuntimeEnvironment(runtime, "phase4-directed").start()) {
+        try (var _ = new RuntimeEnvironment(runtime, "phase4-directed").start()) {
             var engine = new ScenarioEngine(runtime, "phase4-directed");
             for (String key : ExperimentConfig.PHASE_4_VARIANTS.stream().sorted().toList()) {
                 String[] parts = key.split("/", 2);

@@ -1,7 +1,6 @@
 package se.skltpnext.experiment001.telemetry;
 
 import io.opentelemetry.api.OpenTelemetry;
-import io.opentelemetry.api.common.AttributeKey;
 import io.opentelemetry.api.trace.Span;
 import io.opentelemetry.api.trace.Tracer;
 import io.opentelemetry.context.Context;
@@ -19,7 +18,6 @@ import se.skltpnext.experiment001.ExperimentConfig;
 import se.skltpnext.experiment001.evidence.JsonSupport;
 
 import java.nio.file.Path;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;

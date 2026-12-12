@@ -31,7 +31,7 @@ class ClientAssertionReplayBoundaryHttpsTest {
         Path root = temp.resolve("runtime");
         var material = CryptoMaterial.generate(root); TlsMaterial.generate(root);
         var clock = new MutableClock(Instant.now());
-        try (var environment = new RuntimeEnvironment(root, "authn-boundary-test", clock).start()) {
+        try (var _ = new RuntimeEnvironment(root, "authn-boundary-test", clock).start()) {
             URI endpoint = URI.create(JsonSupport.MAPPER.readTree(root.resolve("environment.json").toFile())
                     .required("authorizationServerEndpoint").asText());
             var client = HttpClient.newBuilder().sslContext(TlsMaterial.clientContext(root)).build();

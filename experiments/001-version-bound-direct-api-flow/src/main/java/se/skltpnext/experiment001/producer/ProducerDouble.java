@@ -13,7 +13,7 @@ import com.nimbusds.oauth2.sdk.dpop.DefaultDPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.AccessTokenValidationException;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.DPoPIssuer;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.DPoPProtectedResourceRequestVerifier;
-import com.nimbusds.oauth2.sdk.dpop.verifiers.DefaultDPoPSingleUseChecker;
+import com.nimbusds.oauth2.sdk.dpop.verifiers.InMemoryDPoPSingleUseChecker;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.InvalidDPoPProofException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.JWTID;
@@ -21,7 +21,6 @@ import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import io.opentelemetry.api.trace.Span;
-import io.opentelemetry.context.Context;
 import se.skltpnext.experiment001.ExperimentConfig;
 import se.skltpnext.experiment001.authorization.AccessTokenValidator;
 import se.skltpnext.experiment001.authorization.NimbusDpopGate;
@@ -37,7 +36,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Date;
-import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -57,7 +55,7 @@ public final class ProducerDouble implements HttpHandler {
     private final String endpointId;
     private final MetadataStores metadataStores;
     private final ContractValidators contracts = new ContractValidators();
-    private volatile DefaultDPoPSingleUseChecker dpopChecker;
+    private volatile InMemoryDPoPSingleUseChecker dpopChecker;
     private volatile LocalPolicyDecision localPolicyDecision;
     private DoubleFault fault = DoubleFault.NONE;
     public synchronized void setFault(DoubleFault value) { fault = value; }
@@ -86,7 +84,7 @@ public final class ProducerDouble implements HttpHandler {
             Span span = telemetry.startServerSpan(exchange.getRequestHeaders());
             String callerContext = safeCallerContext(exchange);
             boolean success = false;
-            try (var ignored = span.makeCurrent()) {
+            try (var _ = span.makeCurrent()) {
                 URI requestUri = producerEndpoint.resolve(exchange.getRequestURI().toString());
                 long arrival = System.nanoTime();
                 if (fault != DoubleFault.NONE) {
@@ -316,7 +314,7 @@ public final class ProducerDouble implements HttpHandler {
             NimbusDpopGate.resourceVerifier(dpopChecker).verify(
                     "GET", resourceUri,
                     new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)),
-                    proof, token, confirmation);
+                    proof, token, confirmation, null);
         } catch (Exception e) {
             throw new IllegalStateException("Producer security-library warm-up failed", e);
         } finally {
@@ -359,7 +357,7 @@ public final class ProducerDouble implements HttpHandler {
             DPoPProtectedResourceRequestVerifier verifier = NimbusDpopGate.resourceVerifier(dpopChecker);
             verifier.verify("GET", requestUri,
                     new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof,
-                    new DPoPAccessToken(token.serialized()), confirmation);
+                    new DPoPAccessToken(token.serialized()), confirmation, null);
         } catch (java.text.ParseException | InvalidDPoPProofException | AccessTokenValidationException e) {
             throw new SenderConstraintFailure("dpop-key-or-proof-mismatch", e);
         } catch (JOSEException | RuntimeException e) {
@@ -493,6 +491,7 @@ public final class ProducerDouble implements HttpHandler {
     }
 
     private static final class TokenFailure extends Exception {
+        private static final long serialVersionUID = 1L;
         private final String safeReason;
         private final boolean presented;
         private final TokenScheme scheme;
@@ -522,12 +521,14 @@ public final class ProducerDouble implements HttpHandler {
     }
 
     private static final class SenderConstraintInternalFailure extends Exception {
+        private static final long serialVersionUID = 1L;
         private SenderConstraintInternalFailure(Exception cause) {
             super(cause);
         }
     }
 
     private static final class SenderConstraintFailure extends Exception {
+        private static final long serialVersionUID = 1L;
         private final String safeReason;
 
         private SenderConstraintFailure(String safeReason) {
@@ -546,6 +547,7 @@ public final class ProducerDouble implements HttpHandler {
     }
 
     private static final class AuthorizationFailure extends Exception {
+        private static final long serialVersionUID = 1L;
         private final String safeReason;
         private final boolean insufficientScope;
         private final String policyVersion;

@@ -24,7 +24,7 @@ import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.dpop.DefaultDPoPProofFactory;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.DPoPIssuer;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.DPoPTokenRequestVerifier;
-import com.nimbusds.oauth2.sdk.dpop.verifiers.DefaultDPoPSingleUseChecker;
+import com.nimbusds.oauth2.sdk.dpop.verifiers.InMemoryDPoPSingleUseChecker;
 import com.nimbusds.oauth2.sdk.id.Audience;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.JWTID;
@@ -60,7 +60,7 @@ public final class AuthorizationServerDouble implements HttpHandler {
     private final CryptoMaterial material;
     private final MetadataStores metadataStores;
     private final Clock assertionClock;
-    private volatile DefaultDPoPSingleUseChecker dpopChecker;
+    private volatile InMemoryDPoPSingleUseChecker dpopChecker;
     private static final long ASSERTION_CLOCK_SKEW_SECONDS = 2;
     private volatile AssertionReplayRegistry assertionReplay;
     private DoubleFault fault = DoubleFault.NONE;
@@ -159,7 +159,7 @@ public final class AuthorizationServerDouble implements HttpHandler {
                                 .register("dpop_proof", proof.serialize());
                         DPoPTokenRequestVerifier proofVerifier = NimbusDpopGate.tokenVerifier(tokenEndpoint, dpopChecker);
                         confirmation = proofVerifier.verify(
-                                new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof);
+                                new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof, null, null);
                     } catch (java.text.ParseException | com.nimbusds.oauth2.sdk.dpop.verifiers.InvalidDPoPProofException e) {
                         telemetry.decision("authorization-server.sender-constraint", "sender_constraint", "deny", "invalid-dpop-proof");
                         send(exchange, 401, "application/problem+json",
@@ -240,6 +240,7 @@ public final class AuthorizationServerDouble implements HttpHandler {
     }
 
     private static final class AssertionRejected extends Exception {
+        private static final long serialVersionUID = 1L;
         private final String category;
         private AssertionRejected(String category) { this.category = category; }
     }
@@ -270,7 +271,7 @@ public final class AuthorizationServerDouble implements HttpHandler {
                     new JWTID("E001-WARMUP-ASSERTION-" + UUID.randomUUID()));
             PrivateKeyJWT authentication = new PrivateKeyJWT(
                     claims, JWSAlgorithm.ES256,
-                    material.clientAuthenticationKey().toECPrivateKey(),
+                    material.clientAuthenticationKey().toPrivateKey(),
                     material.clientAuthenticationKey().getKeyID(), null);
             clientAuthenticationVerifier().verify(authentication, Set.<Hint>of(), new Context<>());
 
@@ -281,7 +282,7 @@ public final class AuthorizationServerDouble implements HttpHandler {
                     "POST", tokenEndpoint, Date.from(now), null);
             JWKThumbprintConfirmation confirmation = NimbusDpopGate
                     .tokenVerifier(tokenEndpoint, dpopChecker)
-                    .verify(new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof);
+                    .verify(new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof, null, null);
             return issueToken(confirmation, ExperimentConfig.SCOPE_READ);
         } catch (Exception e) {
             throw new IllegalStateException("Authorization security-library warm-up failed", e);
@@ -373,7 +374,7 @@ public final class AuthorizationServerDouble implements HttpHandler {
             String[] parts = pair.split("=", 2);
             String key = URLDecoder.decode(parts[0], StandardCharsets.UTF_8);
             String value = parts.length == 2 ? URLDecoder.decode(parts[1], StandardCharsets.UTF_8) : "";
-            values.computeIfAbsent(key, ignored -> new ArrayList<>()).add(value);
+            values.computeIfAbsent(key, _ -> new ArrayList<>()).add(value);
         }
         return values;
     }

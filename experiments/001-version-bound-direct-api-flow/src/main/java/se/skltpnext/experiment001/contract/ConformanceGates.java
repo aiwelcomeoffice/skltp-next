@@ -4,8 +4,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import se.skltpnext.experiment001.authorization.NimbusDpopGate;
 
 import java.net.URI;
-import java.util.LinkedHashMap;
-import java.util.Map;
 
 public final class ConformanceGates {
     public GateReport run() {

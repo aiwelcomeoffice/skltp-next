@@ -21,6 +21,7 @@
     <swagger.parser.version>2.1.49</swagger.parser.version>
     <kappa.version>2.1.1</kappa.version>
     <opentelemetry.version>1.69.0</opentelemetry.version>
+    <slf4j.version>2.0.20</slf4j.version>
   </properties>
 
   <dependencyManagement>
@@ -62,7 +63,7 @@
       <dependency>
         <groupId>org.slf4j</groupId>
         <artifactId>slf4j-api</artifactId>
-        <version>2.0.20</version>
+        <version>${slf4j.version}</version>
       </dependency>
       <dependency>
         <groupId>com.google.guava</groupId>
@@ -129,6 +130,13 @@
       <groupId>io.opentelemetry</groupId>
       <artifactId>opentelemetry-sdk-testing</artifactId>
     </dependency>
+    <!-- Preserve the dependency logging behavior. The harness records its own telemetry. -->
+    <dependency>
+      <groupId>org.slf4j</groupId>
+      <artifactId>slf4j-nop</artifactId>
+      <version>${slf4j.version}</version>
+      <scope>runtime</scope>
+    </dependency>
     <dependency>
       <groupId>org.junit.jupiter</groupId>
       <artifactId>junit-jupiter</artifactId>
@@ -184,6 +192,7 @@
           </descriptors>
           <finalName>experiment-001-cli</finalName>
           <appendAssemblyId>false</appendAssemblyId>
+          <attach>false</attach>
         </configuration>
         <executions>
           <execution>

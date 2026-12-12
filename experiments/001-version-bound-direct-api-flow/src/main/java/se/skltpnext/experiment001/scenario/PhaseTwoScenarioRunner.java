@@ -31,7 +31,6 @@ final class PhaseTwoScenarioRunner {
     private static final String ATTACKER_ACTOR = "logical-attacker";
 
     private final Path runtimeRoot;
-    private final String runId;
     private final RuntimeEnvironment.EnvironmentInfo environment;
     private final PhaseTwoOracles oracles = new PhaseTwoOracles();
     private final MetadataStores metadataStores;
@@ -41,7 +40,6 @@ final class PhaseTwoScenarioRunner {
 
     PhaseTwoScenarioRunner(Path runtimeRoot, String runId) {
         this.runtimeRoot = runtimeRoot;
-        this.runId = runId;
         environment = RuntimeEnvironment.read(runtimeRoot);
         metadataStores = new MetadataStores(runtimeRoot);
         consumer = new Consumer(runtimeRoot, runId);

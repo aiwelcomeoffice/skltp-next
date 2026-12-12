@@ -13,6 +13,10 @@ DPoP-granskningens rättningar slutfördes 2026-12-12. De omfattar säker
 felklassning, replayordning och fortsatt körning efter variantfel. Se
 [verifieringen efter kodgranskning](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md#rättningar-efter-kodgranskning-2026-12-12).
 
+Varningsstädningen slutfördes 2026-12-12 med varningsfri Java-kompilering
+och 69 godkända Maven-tester. Se
+[förvaltningsrapporten](docs/operations/001-maintenance-2026-12-12.md#varningsstädning-2026-12-12).
+
 ## Nästa verifierbara fråga
 
 Kan `wrong-content-type` och `unacceptable-accept` i `E001-CON-003` observeras

@@ -6,7 +6,6 @@ import se.skltpnext.experiment001.ExperimentConfig;
 import se.skltpnext.experiment001.authorization.CryptoMaterial;
 import se.skltpnext.experiment001.evidence.JsonSupport;
 import se.skltpnext.experiment001.metadata.MetadataStores;
-import java.nio.file.Files;
 import java.nio.file.Path;
 
 /** Synthetic mutations only. This class neither makes decisions nor assigns scenario outcomes. */

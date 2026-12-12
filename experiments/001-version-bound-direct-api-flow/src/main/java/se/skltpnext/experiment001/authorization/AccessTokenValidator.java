@@ -104,6 +104,7 @@ public final class AccessTokenValidator {
     }
 
     public static final class TokenValidationException extends Exception {
+        private static final long serialVersionUID = 1L;
         private final String safeReason;
 
         public TokenValidationException(String safeReason) {

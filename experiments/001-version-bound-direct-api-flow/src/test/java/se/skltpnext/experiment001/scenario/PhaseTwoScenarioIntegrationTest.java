@@ -36,7 +36,7 @@ class PhaseTwoScenarioIntegrationTest {
         assertTrue(gates.passed(), "pinned tool gates must pass");
         JsonSupport.writeJson(runtime.resolve("validation/tool-gates.json"), gates);
 
-        try (RuntimeEnvironment.RunningEnvironment ignored =
+        try (RuntimeEnvironment.RunningEnvironment _ =
                      new RuntimeEnvironment(runtime, RUN_ID).start()) {
             ScenarioEngine engine = new ScenarioEngine(runtime, RUN_ID);
             assertTrue(engine.ready(), "both isolated HTTPS listeners must be ready");

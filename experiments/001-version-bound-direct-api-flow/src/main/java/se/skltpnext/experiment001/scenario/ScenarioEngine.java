@@ -22,7 +22,6 @@ import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
 import java.time.Duration;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -134,7 +133,7 @@ public final class ScenarioEngine {
     }
 
     private ScenarioResult releaseScenario(String scenarioId, String variantId) {
-        var selection = new ReleaseValidator().validate();
+        new ReleaseValidator().validate();
         try (TelemetryRecorder telemetry = new TelemetryRecorder(
                 runtimeRoot, runId, scenarioId, variantId, "consumer")) {
             telemetry.decision("release.selection", "release_validation",

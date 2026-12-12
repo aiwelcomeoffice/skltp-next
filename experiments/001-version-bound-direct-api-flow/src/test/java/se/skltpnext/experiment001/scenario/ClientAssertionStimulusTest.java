@@ -23,7 +23,7 @@ class ClientAssertionStimulusTest {
         var root = temp.resolve("runtime");
         CryptoMaterial.generate(root);
         TlsMaterial.generate(root);
-        try (var environment = new RuntimeEnvironment(root, "authn-stimulus-test").start()) {
+        try (var _ = new RuntimeEnvironment(root, "authn-stimulus-test").start()) {
             var runner = new ClientAssertionStimulus(root, "authn-stimulus-test");
             var expected = Map.of("replayed-jti", "replay", "wrong-iss", "relation", "wrong-sub", "relation",
                     "wrong-audience", "relation", "expired", "time", "not-yet-valid", "time",

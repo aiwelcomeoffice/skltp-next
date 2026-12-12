@@ -18,7 +18,7 @@ class DpopExecutionCaptureTest {
         Path root = temp.resolve("runtime");
         CryptoMaterial.generate(root); TlsMaterial.generate(root);
         Files.writeString(root.resolve("console.log"), "");
-        try (var env = new RuntimeEnvironment(root, "dpop-capture-test").start()) {
+        try (var _ = new RuntimeEnvironment(root, "dpop-capture-test").start()) {
             var capture = new DpopExecutionCapture(root, "dpop-capture-test");
             for (String variant : DpopOracle.variants().stream().sorted().toList()) {
                 Path destination = temp.resolve("evidence").resolve(variant);

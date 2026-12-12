@@ -92,7 +92,7 @@ public final class Consumer {
 
             Span span = telemetry.startConsumerSpan(EXTERNAL_TRACEPARENT);
             Map<String, String> traceHeaders = new LinkedHashMap<>();
-            try (var ignored = span.makeCurrent()) {
+            try (var _ = span.makeCurrent()) {
                 telemetry.inject(io.opentelemetry.context.Context.current(), traceHeaders);
                 HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(resourceUri)
                         .timeout(Duration.ofMillis(300))
@@ -195,7 +195,7 @@ public final class Consumer {
 
             Span span = telemetry.startConsumerSpan(EXTERNAL_TRACEPARENT);
             Map<String, String> traceHeaders = new LinkedHashMap<>();
-            try (var ignored = span.makeCurrent()) {
+            try (var _ = span.makeCurrent()) {
                 telemetry.inject(io.opentelemetry.context.Context.current(), traceHeaders);
                 traceHeaders.forEach(requestBuilder::header);
                 long producerStart = System.nanoTime();
@@ -255,7 +255,7 @@ public final class Consumer {
                 new JWTID("E001-ASSERTION-" + UUID.randomUUID()));
         PrivateKeyJWT authentication = new PrivateKeyJWT(
                 claims, JWSAlgorithm.ES256,
-                material.clientAuthenticationKey().toECPrivateKey(),
+                material.clientAuthenticationKey().toPrivateKey(),
                 material.clientAuthenticationKey().getKeyID(), null);
         new CanaryRegistry(runtimeRoot.resolve("private"))
                 .register("client_assertion", authentication.getClientAssertion().serialize());
@@ -355,6 +355,7 @@ public final class Consumer {
     }
 
     public static final class DependencyFailure extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         private final String dependency;
         private final String reason;
         DependencyFailure(String dependency, String reason) {
@@ -374,6 +375,7 @@ public final class Consumer {
     }
 
     public static final class TokenRequestDenied extends RuntimeException {
+        private static final long serialVersionUID = 1L;
         private final int status;
         TokenRequestDenied(int status) { super("Token request denied"); this.status = status; }
         public int status() { return status; }

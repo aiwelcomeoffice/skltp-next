@@ -25,7 +25,7 @@ class AuthorizationServerFailureClassificationTest {
     void separatesProofFailureFromUnexpectedInternalFailure() throws Exception {
         Path root = temp.resolve("runtime");
         var material = CryptoMaterial.generate(root); TlsMaterial.generate(root);
-        try (var environment = new RuntimeEnvironment(root, "authn-failure-test").start()) {
+        try (var _ = new RuntimeEnvironment(root, "authn-failure-test").start()) {
             URI endpoint = URI.create(JsonSupport.MAPPER.readTree(root.resolve("environment.json").toFile())
                     .required("authorizationServerEndpoint").asText());
             var client = HttpClient.newBuilder().sslContext(TlsMaterial.clientContext(root)).build();

@@ -32,7 +32,7 @@ class ClientAssertionVariantsIntegrationTest {
         Path runtime = temp.resolve("runtime");
         var material = CryptoMaterial.generate(runtime);
         TlsMaterial.generate(runtime);
-        try (var environment = new RuntimeEnvironment(runtime, "authn-variants-test").start()) {
+        try (var _ = new RuntimeEnvironment(runtime, "authn-variants-test").start()) {
             URI endpoint = URI.create(JsonSupport.MAPPER.readTree(runtime.resolve("environment.json").toFile())
                     .required("authorizationServerEndpoint").asText());
             HttpClient client = HttpClient.newBuilder().sslContext(TlsMaterial.clientContext(runtime)).build();

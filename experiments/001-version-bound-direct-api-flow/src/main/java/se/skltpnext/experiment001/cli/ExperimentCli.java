@@ -1,6 +1,5 @@
 package se.skltpnext.experiment001.cli;
 
-import com.fasterxml.jackson.databind.node.ObjectNode;
 import se.skltpnext.experiment001.ExperimentConfig;
 import se.skltpnext.experiment001.authorization.CryptoMaterial;
 import se.skltpnext.experiment001.authorization.TlsMaterial;

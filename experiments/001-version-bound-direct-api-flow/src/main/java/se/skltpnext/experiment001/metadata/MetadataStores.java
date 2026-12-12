@@ -364,6 +364,7 @@ public final class MetadataStores {
     }
 
     public static final class MetadataFailure extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
         private final String family;
         private final String reason;
         public MetadataFailure(String family, String reason) { super(family + ":" + reason); this.family = family; this.reason = reason; }

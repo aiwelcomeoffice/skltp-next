@@ -20,7 +20,7 @@ class PhaseThreeMetadataTest {
     void offboardingAndUnpublicationReachTheirOwnCheckpoints() { runFamily("E001-LIFE-001"); }
     private void runFamily(String scenario) {
         CryptoMaterial.generate(root); TlsMaterial.generate(root);
-        try (var ignored = new RuntimeEnvironment(root, "phase3-targeted").start()) {
+        try (var _ = new RuntimeEnvironment(root, "phase3-targeted").start()) {
             var engine = new ScenarioEngine(root, "phase3-targeted");
             var variants = ExperimentConfig.PHASE_3_VARIANTS.stream().filter(k -> k.startsWith(scenario + "/")).sorted().toList();
             assertFalse(variants.isEmpty());

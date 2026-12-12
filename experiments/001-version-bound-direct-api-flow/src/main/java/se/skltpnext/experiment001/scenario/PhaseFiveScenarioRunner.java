@@ -152,7 +152,7 @@ public final class PhaseFiveScenarioRunner {
         try {
             var token = consumer.obtainToken(scenario, variant, discovery, Consumer.TokenKind.DPOP, ExperimentConfig.SCOPE_READ);
             if (stimulus == Consumer.ObservationStimulus.BAD_ASSERTION_SIGNATURE) return true;
-            var response = consumer.callResource(scenario, variant, discovery, "DPoP", token.value(),
+            consumer.callResource(scenario, variant, discovery, "DPoP", token.value(),
                     CryptoMaterial.load(root).dpopKey(), "consumer-a");
             return true; // The independent oracle checks the actual denial/status/checkpoint.
         } catch (Consumer.TokenRequestDenied denied) {

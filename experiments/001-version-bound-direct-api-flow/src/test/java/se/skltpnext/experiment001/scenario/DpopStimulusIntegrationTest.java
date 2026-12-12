@@ -27,7 +27,7 @@ class DpopStimulusIntegrationTest {
         CryptoMaterial.generate(root); TlsMaterial.generate(root);
         assertEquals(18, DpopOracle.variants().size());
         assertEquals(DpopOracle.variants(), DpopStimulus.variants());
-        try (var environment = new RuntimeEnvironment(root, "dpop-extended-test").start()) {
+        try (var _ = new RuntimeEnvironment(root, "dpop-extended-test").start()) {
             var runner = new DpopStimulus(root, "dpop-extended-test");
             for (String variant : DpopOracle.variants().stream().sorted().toList()) {
                 var result = runner.run(variant);

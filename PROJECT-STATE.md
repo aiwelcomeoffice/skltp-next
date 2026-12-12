@@ -52,6 +52,11 @@ så att oväntade fel inte räknas som bevis för avslag. Se
 versionsunderlag, verifiering och begränsningar. DPoP-scenariots 18 varianter
 är därefter verifierade i lokal arbetskopia enligt [Fas 7-rapporten](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md). Historiska evidenspaket och core-klassificeringen är oförändrade.
 
+Den efterföljande [varningsstädningen](docs/operations/001-maintenance-2026-12-12.md#varningsstädning-2026-12-12)
+anpassade experimentet till de stödda API:erna i den pinnade Nimbus-versionen
+och åtgärdade övriga Java- och byggvarningar. Strikt Java-kompilering och
+Maven-verifiering passerade med 69 godkända tester och inga varningar.
+
 ## Aktuell extern research
 
 **Specificerat:** RAR:s Zero Trust-vägledning från oktober 2026 har en

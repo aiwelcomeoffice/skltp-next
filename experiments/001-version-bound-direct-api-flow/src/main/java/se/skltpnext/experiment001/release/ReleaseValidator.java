@@ -71,6 +71,7 @@ public final class ReleaseValidator {
     }
 
     public static final class ReleaseValidationException extends IllegalArgumentException {
+        private static final long serialVersionUID = 1L;
         private final FailureCategory category;
 
         public ReleaseValidationException(FailureCategory category, String message) {
