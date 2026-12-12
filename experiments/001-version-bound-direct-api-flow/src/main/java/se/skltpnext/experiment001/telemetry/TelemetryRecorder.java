@@ -283,17 +283,8 @@ public final class TelemetryRecorder implements AutoCloseable {
         tracerProvider.close();
     }
 
-    private static final TextMapGetter<Map<String, String>> MAP_GETTER = new TextMapGetter<>() {
-        @Override
-        public Iterable<String> keys(Map<String, String> carrier) {
-            return carrier.keySet();
-        }
-
-        @Override
-        public String get(Map<String, String> carrier, String key) {
-            return carrier.get(key.toLowerCase());
-        }
-    };
+    private static final TextMapGetter<Map<String, String>> MAP_GETTER =
+            (carrier, key) -> carrier == null ? null : carrier.get(key.toLowerCase());
 
     private static final TextMapSetter<Map<String, String>> MAP_SETTER = Map::put;
 }
