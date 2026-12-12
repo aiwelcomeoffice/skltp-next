@@ -1,6 +1,5 @@
 package se.skltpnext.experiment001.authorization;
 
-import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.Curve;
 import com.nimbusds.jose.jwk.ECKey;
@@ -98,22 +97,17 @@ public final class NimbusDpopGate {
                 ExperimentConfig.DPOP_VERIFIER_WINDOW_SECONDS, checker);
     }
 
-    private static boolean rejects(CheckedRunnable action) throws JOSEException {
+    static boolean rejects(CheckedRunnable action) throws Exception {
         try {
             action.run();
             return false;
         } catch (InvalidDPoPProofException expected) {
             return true;
-        } catch (Exception e) {
-            if (e instanceof JOSEException joseException) {
-                throw joseException;
-            }
-            return true;
         }
     }
 
     @FunctionalInterface
-    private interface CheckedRunnable {
+    interface CheckedRunnable {
         void run() throws Exception;
     }
 

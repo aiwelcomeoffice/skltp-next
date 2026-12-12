@@ -1,6 +1,6 @@
 # Experiment 001 – Fas 7, pågående arbetsunderlag
 
-Status: `experimental`; AUTHN-slicen verifierad i lokal arbetskopia. Uppdaterad: 2026-12-04.
+Status: `experimental`; AUTHN- och DPoP-slicerna verifierade i lokal arbetskopia. Uppdaterad: 2026-12-12.
 
 Vid arbetskopiekörningen `./mvnw -B -ntp clean verify` den 4 december fick den
 befintliga kontrollen `PhaseFourFaultTest` ett `inconclusive` för
@@ -209,3 +209,24 @@ klocka medan Nimbus använder faktisk tid. Serverräknade retrytester gäller de
 provade HTTP/1.1-avbrotten, inte varje möjligt protokoll eller transportfel.
 De tidigare 299 ms-observationerna och den äldre core-evidensen bevaras.
 Övriga fyra extended-scenarier återstår.
+
+## Inledande DPoP-inventering 2026-12-12
+
+Registret föreskriver sju token- och elva resource-varianter med separata
+endpointorakel. Befintliga byggdelar finns i `NimbusDpopGate`, konsumentens
+proofgenerering och OBS-stimulus för `resource-bad-signature`; de utgör inte
+ett fullständigt extended-scenario med oberoende observations- och
+läckagevalidering. Under genomgången korrigerades ett verktygsfel: oväntade
+undantag i DPoP-gaten får inte räknas som godkända proofavslag. Endast
+Nimbus `InvalidDPoPProofException` räknas som avslag. Källor, versionsändringar
+och verifiering finns i [förvaltningsrapporten](../operations/001-maintenance-2026-12-12.md).
+Samtliga 18 extended-varianter återstår att implementera och verifiera enligt
+ursprungligt orakel; denna rättning är inte en scenariokörning.
+
+
+## DPoP-slicen verifierad 2026-12-12
+
+Alla 18 varianter passerade i en lokal arbetskopiekörning, med separat
+omvalidering och 396 skannade kanaler. För exakta resultat, bytegränser,
+arkiv och kvarvarande begränsningar se [DPoP-rapporten](001-version-bound-direct-api-flow-phase-7-dpop-report.md).
+De tidigare inventeringsuppgifterna ovan beskriver läget före implementationen.

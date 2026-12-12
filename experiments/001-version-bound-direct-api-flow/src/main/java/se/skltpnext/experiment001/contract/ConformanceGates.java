@@ -27,7 +27,7 @@ public final class ConformanceGates {
         boolean kappaNegativeRequest = contracts.rejectsInvalidRequest(requestUri);
         boolean kappaNegativeResponse = contracts.rejectsInvalidResponse();
         String jacksonVersion = new ObjectMapper().version().toString();
-        boolean jacksonCompatible = "2.22.0".equals(jacksonVersion);
+        boolean jacksonCompatible = "2.23.0".equals(jacksonVersion);
         boolean swaggerPass = "3.1.2".equals(structure.openApiVersion())
                 && swaggerPositive.passed() && swaggerNegative.passed();
         se.skltpnext.experiment001.evidence.PhaseFourEvidence.catalog();

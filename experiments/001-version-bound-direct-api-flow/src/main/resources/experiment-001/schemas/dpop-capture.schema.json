@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:dpop-capture:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "runId",
+    "variant",
+    "privateCapture",
+    "status",
+    "channels",
+    "privateResponseSha256",
+    "privateFixtureSha256"
+  ],
+  "properties": {
+    "runId": {
+      "type": "string",
+      "pattern": "^[a-zA-Z0-9._-]{1,64}$"
+    },
+    "variant": {
+      "enum": [
+        "token-missing",
+        "token-bad-signature",
+        "token-disallowed-algorithm",
+        "token-wrong-htm",
+        "token-wrong-htu",
+        "token-invalid-time",
+        "token-replayed-jti",
+        "resource-missing",
+        "resource-bad-signature",
+        "resource-disallowed-algorithm",
+        "resource-wrong-key",
+        "resource-wrong-ath",
+        "resource-wrong-htm",
+        "resource-wrong-htu",
+        "resource-invalid-time",
+        "resource-replayed-jti",
+        "resource-dpop-token-as-bearer",
+        "resource-bearer-token-as-dpop"
+      ]
+    },
+    "privateCapture": {
+      "type": "string",
+      "pattern": "^CAPTURE-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+    },
+    "status": {
+      "enum": [
+        "pass",
+        "fail",
+        "inconclusive"
+      ]
+    },
+    "channels": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "channel",
+          "stage",
+          "sha256",
+          "hitCount",
+          "exported",
+          "findings"
+        ],
+        "properties": {
+          "channel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "hitCount": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "exported": {
+            "type": "boolean"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "canaryId",
+                "fieldClass",
+                "hitCount"
+              ],
+              "properties": {
+                "canaryId": {
+                  "type": "string",
+                  "pattern": "^(CANARY|FIELD)-[A-Za-z0-9-]+$"
+                },
+                "fieldClass": {
+                  "enum": [
+                    "forbidden-field",
+                    "forbidden-value"
+                  ]
+                },
+                "hitCount": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            }
+          }
+        }
+      },
+      "minItems": 22,
+      "maxItems": 22
+    },
+    "privateResponseSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "privateFixtureSha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "privateReplaySha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
+  }
+}

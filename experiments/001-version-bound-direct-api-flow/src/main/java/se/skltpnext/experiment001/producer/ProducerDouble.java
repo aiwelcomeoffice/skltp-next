@@ -3,15 +3,18 @@ package se.skltpnext.experiment001.producer;
 import se.skltpnext.experiment001.dependency.DoubleFault;
 import se.skltpnext.experiment001.evidence.PhaseFourEvents;
 import com.fasterxml.jackson.databind.JsonNode;
+import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.jwk.ECKey;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
 import com.nimbusds.oauth2.sdk.dpop.JWKThumbprintConfirmation;
 import com.nimbusds.oauth2.sdk.dpop.DefaultDPoPProofFactory;
+import com.nimbusds.oauth2.sdk.dpop.verifiers.AccessTokenValidationException;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.DPoPIssuer;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.DPoPProtectedResourceRequestVerifier;
 import com.nimbusds.oauth2.sdk.dpop.verifiers.DefaultDPoPSingleUseChecker;
+import com.nimbusds.oauth2.sdk.dpop.verifiers.InvalidDPoPProofException;
 import com.nimbusds.oauth2.sdk.id.ClientID;
 import com.nimbusds.oauth2.sdk.id.JWTID;
 import com.nimbusds.oauth2.sdk.token.DPoPAccessToken;
@@ -119,6 +122,9 @@ public final class ProducerDouble implements HttpHandler {
                 telemetry.decision("producer.token-validation", "token_validation",
                         "allow", "rfc9068-token-valid");
 
+                if (presentedToken.scheme() == TokenScheme.BEARER && claims.getClaim("cnf") != null) {
+                    throw new SenderConstraintFailure("dpop-token-requires-dpop-scheme");
+                }
                 if (presentedToken.scheme() == TokenScheme.DPOP) {
                     validateSenderConstraint(exchange, requestUri, presentedToken, claims);
                     telemetry.decision("producer.sender-constraint", "sender_constraint",
@@ -223,6 +229,14 @@ public final class ProducerDouble implements HttpHandler {
                 sendProblem(exchange, telemetry, 401,
                         "urn:skltp-next:experiment-001:error:sender-constraint",
                         "Sender constraint failed", INVALID_DPOP_CHALLENGE);
+            } catch (SenderConstraintInternalFailure e) {
+                telemetry.decision("producer.internal", "internal_error", "deny", "sender-constraint-internal-error");
+                telemetry.network(callerContext, "producer-b", endpointId,
+                        exchange.getRequestMethod(), "/synthetic-records/{recordId}", false);
+                String problemType = "urn:skltp-next:experiment-001:error:internal";
+                telemetry.externalError(500, "none", problemType);
+                send(exchange, 500, "application/problem+json",
+                        "{\"type\":\"" + problemType + "\",\"title\":\"Internal error\",\"status\":500}");
             } catch (AuthorizationFailure e) {
                 telemetry.decision("producer.authorization", "authorization",
                         "deny", e.safeReason(), e.policyVersion());
@@ -329,7 +343,7 @@ public final class ProducerDouble implements HttpHandler {
 
     private void validateSenderConstraint(HttpExchange exchange, URI requestUri,
                                           PresentedToken token, JWTClaimsSet claims)
-            throws SenderConstraintFailure {
+            throws SenderConstraintFailure, SenderConstraintInternalFailure {
         try {
             String proofHeader = exchange.getRequestHeaders().getFirst("DPoP");
             if (proofHeader == null) {
@@ -346,10 +360,10 @@ public final class ProducerDouble implements HttpHandler {
             verifier.verify("GET", requestUri,
                     new DPoPIssuer(new ClientID(ExperimentConfig.CLIENT_ID)), proof,
                     new DPoPAccessToken(token.serialized()), confirmation);
-        } catch (SenderConstraintFailure e) {
-            throw e;
-        } catch (Exception e) {
+        } catch (java.text.ParseException | InvalidDPoPProofException | AccessTokenValidationException e) {
             throw new SenderConstraintFailure("dpop-key-or-proof-mismatch", e);
+        } catch (JOSEException | RuntimeException e) {
+            throw new SenderConstraintInternalFailure(e);
         }
     }
 
@@ -504,6 +518,12 @@ public final class ProducerDouble implements HttpHandler {
 
         private TokenScheme scheme() {
             return scheme;
+        }
+    }
+
+    private static final class SenderConstraintInternalFailure extends Exception {
+        private SenderConstraintInternalFailure(Exception cause) {
+            super(cause);
         }
     }
 

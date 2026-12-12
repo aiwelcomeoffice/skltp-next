@@ -1,34 +1,33 @@
-# Experiment 001 – föreslagen nästa slice: Fas 7 / E001-DPOP-001
+# Experiment 001 – nästa slice: Fas 7 / E001-CON-003
 
-Uppdaterad: 2026-12-04. Status: `experimental`; nästa slice ej påbörjad.
+Uppdaterad: 2026-12-12. Status: `experimental`; nästa slice ej påbörjad.
 
-**Utgångsläge:** Fas 6 core är `styrkt` inom sitt avgränsade scope. Fas 7:s
-`E001-AUTHN-001` har verifierats i lokal syntetisk arbetskopia: nio varianter,
-oberoende validerad och läckageskannad evidens samt 64 gröna tester. Se
-[arbetsunderlaget](docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md)
-och [PROJECT-STATE.md](PROJECT-STATE.md). Det är ingen ny core-closeout eller
-produktionsprofil.
+Fas 6 core är `styrkt` inom sitt avgränsade scope. Fas 7:s nio AUTHN-varianter
+och 18 DPoP-varianter är verifierade i lokal syntetisk arbetskopia. Se
+[AUTHN-underlaget](docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md),
+[DPoP-rapporten](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md)
+och [PROJECT-STATE.md](PROJECT-STATE.md). Detta är inte en ny core-closeout
+eller produktionsprofil.
+
+DPoP-granskningens rättningar slutfördes 2026-12-12. De omfattar säker
+felklassning, replayordning och fortsatt körning efter variantfel. Se
+[verifieringen efter kodgranskning](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md#rättningar-efter-kodgranskning-2026-12-12).
 
 ## Nästa verifierbara fråga
 
-Kan de 18 redan specificerade token-/resource-proof- och schemeförväxlings-
-varianterna i `E001-DPOP-001` observeras och bedömas oberoende, med korrekta
-beslut, säker evidens och positiv återhämtning? Utgå från
+Kan `wrong-content-type` och `unacceptable-accept` i `E001-CON-003` observeras
+och bedömas oberoende med de förväntningar som redan anges i
 [experimentets scenarioorakel](docs/experiments/001-version-bound-direct-api-flow.md#5-scenario--och-förväntansmatris)
-och [Fas 7-planen](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md#fas-7--extended-efter-core).
-Kraven och profilerna är syntetiska experimentval, inte Inera-krav.
+och [Fas 7-planen](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md#fas-7--extended-efter-core)?
 
 ## Avgränsning
 
-- Inventera befintlig DPoP-kod, variantregister, orakel och evidens innan
-  minsta nödvändiga implementation väljs. Återanvänd core OBS-stimulus där lämpligt.
+- Inventera befintligt OpenAPI-kontrakt, media-type-validering och evidens före
+  minsta nödvändiga implementation.
 - Behåll core-orakel, kontrakt, tidsgränser och historiska releaseartefakter;
   behandla eventuella core-falsifieringar enligt ursprungliga kriterier.
-- Testa positiva, negativa och relevanta felutfall; validera oberoende säkra
-  observationskanaler och redovisa full suite och begränsningar.
-- Bevara att JDK:s retrybeteende endast är verifierat för testade situationer.
-  Se [retry-researchen](docs/research/008-jdk-httpclient-retry-scope.md).
+- Testa negativa fall och positiv återhämtning samt validera säkra
+  observationskanaler oberoende. Dokumentera full svit och begränsningar.
 - Övriga extended-scenarier, ny infrastruktur och produktionsbeslut ligger
-  utanför slicen. Aktuella Inera-/RAR- och PQC-frågor finns i
-  [research 006](docs/research/006-inera-rivta-update-2026.md) och
-  [research 007](docs/research/007-post-quantum-transition.md).
+  utanför slicen. JDK-klientens retryevidens gäller endast testade situationer;
+  se [retry-researchen](docs/research/008-jdk-httpclient-retry-scope.md).

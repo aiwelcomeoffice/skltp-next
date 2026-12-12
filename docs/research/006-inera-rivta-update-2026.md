@@ -1,6 +1,6 @@
 # Inera och rivta.se: uppdatering hösten 2026
 
-Status: `research`. Senaste sakgranskning: 2026-12-04.
+Status: `research`. Senaste sakgranskning: 2026-12-12.
 
 ## Fråga och avgränsning
 
@@ -8,6 +8,15 @@ Vilka offentliga förändringar sedan core closeout påverkar hypotesen om direk
 API-anrop, säkerhet och framtida interoperabilitet? Detta är en riktad kontroll
 av Ineras initiativ och rivta.se:s nyhetsarkiv, inte en fullständig kartläggning
 av samtliga styrande dokument eller av varje regions lokala krav.
+
+## Kontroll 2026-12-12
+
+En riktad ny kontroll av initiativsidan, introduktionen till samverkansarkitektur
+och rivta.se:s nyhetsarkiv fann inga senare ändringsnotiser för dessa källor än
+de som redan redovisas nedan. Initiativsidan anger fortfarande uppdateringsdatum
+2026-05-22 och arkivets senaste notis är 2026-10-30. Detta är inte bevis för
+att annat eller opublicerat material saknas; inga nya projektkrav eller ändrade
+scenarioorakel följer av kontrollen.
 
 ## Specificerat
 
@@ -57,5 +66,7 @@ RAR-materialets förankring, tillämpning i en viss upphandling och eventuella
 senare revisioner måste verifieras i respektive införande; vägledning är inte i
 sig lag. Ineras initiativplan visar inte färdig realisering eller exakt
 runtime-topologi. Nyhetsarkivet kan missa opublicerade ändringar. Källorna ovan
-är utgivarnas offentliga sidor, lästa 2026-12-04; versions-/ändringsdatum anges
+är utgivarnas offentliga sidor, lästa 2026-12-04; initiativsidan,
+[introduktionen](https://inera.atlassian.net/wiki/spaces/RTA/pages/4152590391/Introduktion+till+samverkansarkitektur)
+och nyhetsarkivet kontrollerades igen 2026-12-12; versions-/ändringsdatum anges
 vid respektive källa. Historisk T2-grund: [research 001](001-inera-reference-architecture.md).

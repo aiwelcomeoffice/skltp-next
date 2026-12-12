@@ -15,7 +15,8 @@ Modulen är en syntetisk lokal experimentharness med 66 kombinationer:
 4 i Fas 1, 16 i Fas 2, 35 i Fas 3, 9 i Fas 4 och 2 i Fas 5.
 Experiment 001 är **`styrkt` inom core-scope** efter två rena oberoende körningar.
 Se [Fas 6-rapporten](../../docs/experiments/001-version-bound-direct-api-flow-phase-6-report.md).
-Fas 7 extended är inte påbörjad.
+Fas 7:s `E001-AUTHN-001` och `E001-DPOP-001` är verifierade i lokal
+arbetskopia; tre övriga extended-scenarier återstår. Se [Fas 7-underlaget](../../docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md).
 
 Fas 5 omfattar endast `E001-OBS-001/baseline` (fem självständiga stimuli)
 och `E001-OBS-002/baseline` (fyra självständiga stimuli). De två tillåtna
@@ -56,14 +57,14 @@ vara tillgängligt för evidensens källrevisionskontroll.
   Nät-/värddelade filsystem (till exempel Workshop `v9fs` eller Windows-mount)
   kan överskrida experimentets 300 ms-HTTP-gräns genom metadata-/telemetri-I/O.
   Använd då en checkout på lokal Linux-lagring, inte en högre timeout.
-- Eclipse Temurin JDK exakt `25.0.4+7-LTS`.
+- Eclipse Temurin JDK exakt `25.0.5.1+2-LTS`.
 - Internetåtkomst första gången Maven Wrapper och beroenden hämtas.
 - Lediga loopback-portar; ingen Docker, extern IdP eller databas behövs.
 
 Ange den lokala JDK-katalogen utan att använda `latest`:
 
 ```bash
-export EXP001_JAVA_HOME=/absolute/path/to/temurin-25.0.4+7
+export EXP001_JAVA_HOME=/absolute/path/to/temurin-25.0.5.1+2
 export JAVA_HOME="$EXP001_JAVA_HOME"
 EXP001_JAVA_FLAGS=(-Djdk.httpclient.redirects.retrylimit=1
                    -Djdk.httpclient.disableRetryConnect=true
@@ -75,7 +76,7 @@ De måste anges vid JVM-start: nätverksmiljön och scenarioköraren nekar start
 de saknas. De är ett lokalt experimentvillkor, inte en produktionspolicy. Se
 [research om JDK-klienten](../../docs/research/008-jdk-httpclient-retry-scope.md).
 
-Wrappern pinnar Maven `3.9.16`, Maven Wrapper `3.3.4` samt båda
+Wrappern pinnar Maven `3.10.3`, Maven Wrapper `3.3.4` samt båda
 distributionschecksummerna i `.mvn/wrapper/maven-wrapper.properties`.
 
 ## Build och tester
@@ -313,7 +314,7 @@ end-to-end-bevis kräver därför nya rena körningar enligt ovan.
 
 ## Pågående Fas 7: klientassertionsvarianter
 
-Status: `experimental`, under verifiering. Kommandona nedan kör endast de nio
+Status: `experimental`, verifierad i lokal arbetskopia. Kommandona nedan kör endast de nio
 redan specificerade `E001-AUTHN-001`-varianterna och lämnar core-svitens
 resultat och evidenskatalog oförändrade. Förbered, validera och starta först
 en miljö med samma steg som ovan, inklusive fångad serverkonsol `console.log`.
@@ -344,3 +345,31 @@ enda applikationsanrop. De pinnade flaggorna påverkar hela JVM-processen och
 begränsar även redirects; de är inte en produktionsrekommendation. Ett
 serverräknat GET-/POST-test kontrollerar den specifika felvägen. Äldre Fas 6-
 rapportering gäller dess dåvarande, specificerade slow-/503-scenarier.
+
+## Fas 7: DPoP-varianter
+
+Använd ett nytt `RUN_ID` och förbered, validera och starta miljön enligt stegen
+ovan, inklusive `console.log`. Kör och omvalidera före stopp:
+
+```bash
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-dpop-extended \
+  --run-id "$RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate-dpop-extended \
+  --run-id "$RUN_ID"
+```
+
+De 18 separata fallen sparas under `target/experiment-001/dpop-evidence/$RUN_ID/`.
+Varje fall skannar 22 deklarerade kanaler före export. Omvalideringen granskar
+resultat, checksummor, beslut och privat fixtur. För replay kopplar den båda
+anropen till samma privata proof och kräver ordningen godkänt första anrop,
+avslagen upprepning och godkänd återhämtning.
+
+Om körningen av en variant kastar ett undantag rapporterar CLI:t
+`inconclusive` och fortsätter efter en lyckad återställning av miljön.
+Omvalideringen visar varianter utan komplett export som `inconclusive`.
+Delresultaten sparas för granskning. Använd ett nytt `RUN_ID` för en ny
+fullständig körning. `token-missing` följer det befintliga
+bearer-kontrollfallet: ett obundet bearer-token får utfärdas, men inget
+DPoP-bundet token. Det svaret innehåller token och hålls privat; exporterad
+HTTP-kanal innehåller endast en fast markör. Stop tar bort privata nycklar,
+fixtures och canaryregister, så full omskanning kräver en ny körning.

@@ -43,7 +43,7 @@ public final class ExperimentCli {
         System.exit(exit);
     }
 
-    static int execute(String[] args) {
+    static int execute(String[] args) throws IOException, InterruptedException {
         if (args.length == 0) {
             throw new IllegalArgumentException("command required");
         }
@@ -60,6 +60,8 @@ public final class ExperimentCli {
             case "run-suite" -> runImplementedSuite(options);
             case "run-authn-extended" -> runAuthnExtended(options);
             case "validate-authn-extended" -> validateAuthnExtended(options);
+            case "run-dpop-extended" -> runDpopExtended(options);
+            case "validate-dpop-extended" -> validateDpopExtended(options);
             case "collect-evidence" -> collectEvidence(options);
             case "validate-evidence" -> validateEvidence(options);
             case "stop-environment" -> stopEnvironment(options);
@@ -143,6 +145,92 @@ public final class ExperimentCli {
         return authnExit(status);
     }
 
+    /** Extended DPoP evidence is separate from the established core evidence directory. */
+    private static int runDpopExtended(Map<String, String> options) throws IOException, InterruptedException {
+        String runId = required(options, "run-id");
+        Path runtime = ExperimentConfig.runtimeRoot(runId);
+        var engine = new ScenarioEngine(runtime, runId);
+        if (!engine.ready()) throw new IllegalStateException("Environment not ready");
+        var capture = new se.skltpnext.experiment001.evidence.DpopExecutionCapture(runtime, runId);
+        Path evidence = ExperimentConfig.moduleRoot().resolve("target/experiment-001/dpop-evidence").resolve(runId);
+        if (Files.exists(evidence)) throw new IllegalStateException("DPoP evidence destination exists");
+        if (!se.skltpnext.experiment001.scenario.DpopStimulus.variants().equals(
+                se.skltpnext.experiment001.evidence.DpopOracle.variants()))
+            throw new IllegalStateException("DPoP execution and independent oracle variants differ");
+        Files.createDirectories(evidence.getParent());
+        Files.createDirectory(evidence);
+        var variants = se.skltpnext.experiment001.scenario.DpopStimulus.variants().stream().sorted().toList();
+        return runDpopVariants(variants, variant -> {
+            Path attempt = Files.createTempDirectory(runtime.resolve("private"), "dpop-attempt-").resolve("export");
+            String result = capture.capture(variant, attempt);
+            String validated = capture.validate(attempt, variant);
+            Files.move(attempt, evidence.resolve(variant));
+            return result.equals(validated) ? validated : "inconclusive";
+        }, engine::reset);
+    }
+
+    static int runDpopVariants(List<String> variants, DpopVariantExecution execute, Runnable reset)
+            throws InterruptedException {
+        var outcomes = new java.util.ArrayList<String>();
+        for (String variant : variants) {
+            String outcome;
+            boolean executionFailed = false;
+            try {
+                outcome = execute.run(variant);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                throw e;
+            } catch (Exception e) {
+                outcome = "inconclusive";
+                executionFailed = true;
+            }
+            System.out.println("E001-DPOP-001/" + variant + ": " + outcome);
+            outcomes.add(outcome);
+            if (executionFailed) {
+                try {
+                    reset.run();
+                } catch (RuntimeException e) {
+                    System.out.println("dpop-extended: environment reset failed");
+                    break;
+                }
+            }
+        }
+        String status = authnAggregate(outcomes);
+        System.out.println("dpop-extended: " + status);
+        return authnExit(status);
+    }
+
+    @FunctionalInterface
+    interface DpopVariantExecution {
+        String run(String variant) throws Exception;
+    }
+
+    private static int validateDpopExtended(Map<String, String> options) {
+        String runId = required(options, "run-id");
+        Path runtime = ExperimentConfig.runtimeRoot(runId);
+        var capture = new se.skltpnext.experiment001.evidence.DpopExecutionCapture(runtime, runId);
+        Path evidence = ExperimentConfig.moduleRoot().resolve("target/experiment-001/dpop-evidence").resolve(runId);
+        var variants = se.skltpnext.experiment001.evidence.DpopOracle.variants();
+        try (var paths = Files.list(evidence)) {
+            var entries = paths.toList();
+            if (Files.isSymbolicLink(evidence) || entries.stream().anyMatch(Files::isSymbolicLink)
+                    || !variants.containsAll(entries.stream().map(p -> p.getFileName().toString()).toList())) {
+                System.out.println("dpop-extended-validation: inconclusive"); return 2;
+            }
+        } catch (IOException e) {
+            System.out.println("dpop-extended-validation: inconclusive"); return 2;
+        }
+        var outcomes = new java.util.ArrayList<String>();
+        for (String variant : variants.stream().sorted().toList()) {
+            String result = capture.validate(evidence.resolve(variant), variant);
+            System.out.println("E001-DPOP-001/" + variant + ": " + result);
+            outcomes.add(result);
+        }
+        String status = authnAggregate(outcomes);
+        System.out.println("dpop-extended-validation: " + status);
+        return authnExit(status);
+    }
+
     private static String authnAggregate(List<String> outcomes) {
         if (outcomes.contains("fail")) return "fail";
         return outcomes.stream().allMatch("pass"::equals) ? "pass" : "inconclusive";
@@ -152,12 +240,12 @@ public final class ExperimentCli {
     }
 
     private static int verifyPrerequisites() {
-        boolean java = "25.0.4+7-LTS".equals(System.getProperty("java.runtime.version"))
+        boolean java = "25.0.5.1+2-LTS".equals(System.getProperty("java.runtime.version"))
                 && System.getProperty("java.vendor", "").contains("Eclipse Adoptium");
         boolean linuxAmd64 = "Linux".equals(System.getProperty("os.name"))
                 && "amd64".equals(System.getProperty("os.arch"));
         boolean wrapper = readText(Path.of(".mvn/wrapper/maven-wrapper.properties"))
-                .contains("apache-maven-3.9.16-bin.zip")
+                .contains("apache-maven-3.10.3-bin.zip")
                 && readText(Path.of(".mvn/wrapper/maven-wrapper.properties"))
                 .contains("wrapperVersion=3.3.4");
         boolean noSourcePrivate = noSourcePrivateMaterial();

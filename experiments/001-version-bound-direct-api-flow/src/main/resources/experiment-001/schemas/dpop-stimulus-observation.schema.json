@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:dpop-observation:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "variant",
+    "endpoint",
+    "requestRef",
+    "initialRef",
+    "recoveryRef",
+    "scheme",
+    "tokenType",
+    "fixtureValid",
+    "initialExpected",
+    "negativeHasToken",
+    "boundToken",
+    "expectedHttp",
+    "recoverySuccess",
+    "initialStatus",
+    "negativeStatus",
+    "recoveryStatus"
+  ],
+  "properties": {
+    "variant": {
+      "enum": [
+        "token-missing",
+        "token-bad-signature",
+        "token-disallowed-algorithm",
+        "token-wrong-htm",
+        "token-wrong-htu",
+        "token-invalid-time",
+        "token-replayed-jti",
+        "resource-missing",
+        "resource-bad-signature",
+        "resource-disallowed-algorithm",
+        "resource-wrong-key",
+        "resource-wrong-ath",
+        "resource-wrong-htm",
+        "resource-wrong-htu",
+        "resource-invalid-time",
+        "resource-replayed-jti",
+        "resource-dpop-token-as-bearer",
+        "resource-bearer-token-as-dpop"
+      ]
+    },
+    "endpoint": {
+      "enum": [
+        "token",
+        "resource"
+      ]
+    },
+    "requestRef": {
+      "type": "string",
+      "pattern": "^DPOP-[0-9a-f-]{36}$"
+    },
+    "initialRef": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^DPOP-[0-9a-f-]{36}$"
+    },
+    "recoveryRef": {
+      "type": "string",
+      "pattern": "^DPOP-[0-9a-f-]{36}$"
+    },
+    "scheme": {
+      "enum": [
+        "none",
+        "Bearer",
+        "DPoP"
+      ]
+    },
+    "tokenType": {
+      "enum": [
+        "none",
+        "Bearer",
+        "DPoP"
+      ]
+    },
+    "fixtureValid": {
+      "type": "boolean"
+    },
+    "initialExpected": {
+      "type": "boolean"
+    },
+    "negativeHasToken": {
+      "type": "boolean"
+    },
+    "boundToken": {
+      "type": "boolean"
+    },
+    "expectedHttp": {
+      "type": "boolean"
+    },
+    "recoverySuccess": {
+      "type": "boolean"
+    },
+    "initialStatus": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 599
+    },
+    "negativeStatus": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 599
+    },
+    "recoveryStatus": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 599
+    }
+  }
+}

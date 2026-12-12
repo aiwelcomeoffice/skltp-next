@@ -278,13 +278,13 @@ public final class EvidenceCollector {
         versions.put("jdkRuntime", System.getProperty("java.runtime.version"));
         versions.put("jdkVendor", System.getProperty("java.vendor"));
         versions.put("jdkDistributionSha256LinuxX64",
-                "e58fcdcd637b25c03ca84cbbcefc70d11efb8f4b4cbd05decc9f661769d77f94");
-        versions.put("maven", "3.9.16");
+                "760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0");
+        versions.put("maven", "3.10.3");
         versions.put("mavenWrapper", "3.3.4");
         versions.put("plugins", Map.of(
-                "clean", "3.5.0", "resources", "3.5.0", "compiler", "3.15.0",
-                "jar", "3.5.0", "assembly", "3.8.0", "enforcer", "3.6.2",
-                "surefire", "3.5.6"));
+                "clean", "3.5.0", "resources", "3.5.0", "compiler", "3.16.0",
+                "jar", "3.5.1", "assembly", "3.8.0", "enforcer", "3.7.0",
+                "surefire", "3.6.1"));
         versions.put("os", Map.of(
                 "name", System.getProperty("os.name"),
                 "version", System.getProperty("os.version"),

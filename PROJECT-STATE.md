@@ -1,6 +1,6 @@
 # SKLTP Next – operativ state
 
-Uppdaterad: 2026-12-04. Experimentstatus: `experimental`.
+Uppdaterad: 2026-12-12. Experimentstatus: `experimental`.
 Kort ingång till kanoniskt underlag; rapporterna bevarar detaljer och historik.
 
 ## Mål och kunskapsstatus
@@ -30,7 +30,7 @@ inte **långlivade arkitekturbeslut**; sådana dokumenteras i accepterade ADR:er
 | 4 | `verified` | 9 nya kombinationer: kontraktsavvikelser och token-/producentfel. Ett observerat applikationsförsök per testad slow-/503-variant; sena svar ändrar inte finaliserat resultat; positivt flöde efter varje negativ variant. [Slutrapport](docs/experiments/001-version-bound-direct-api-flow-phase-4-report.md). |
 | 5 | `verified` | 2 nya kombinationer, nio självständiga stimuli och 171 kanalobservationer: läckagekontroll samt fyra separata beslutskategorier, audit-/tracereferenser och oberoende evidensvalidering. [Rapport](docs/experiments/001-version-bound-direct-api-flow-phase-5-report.md). |
 | 6 | `verified` | Två rena oberoende körningar på `647d5c0`: 66/66 pass och 53 gröna tester vardera, 171 OBS-kanalobservationer och 0 canaryträffar per körning. 239 jämförda filer utan stabila skillnader. **Core `styrkt`, closeout avslutad.** [Rapport](docs/experiments/001-version-bound-direct-api-flow-phase-6-report.md). |
-| 7 | `in progress` | `E001-AUTHN-001` verifierad i lokal arbetskopia: nio varianter passerade, 198 skannade kanaler utan träffar och 64 tester gröna. Fyra andra extended-scenarier återstår. [Evidens och begränsningar](docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md). |
+| 7 | `in progress` | `E001-AUTHN-001` och `E001-DPOP-001` verifierade i lokal arbetskopia. DPoP efter kodgranskning 2026-12-12: 18/18 pass, 396 skannade kanaler utan träffar och 69 tester gröna. Tre extended-scenarier återstår. [AUTHN](docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md), [DPoP](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md). |
 
 Senaste verifiering: **Fas 6 core closeout 2026-09-10**, run-id
 `phase6-core-a-20260910` och `phase6-core-b-20260910`. Båda manifesten anger
@@ -43,6 +43,14 @@ befintliga kriterier. Övriga extended-scenarier är inte verifierade och krävs
 är bevarade i repot. Paketens äldre `not-classified` avser respektive Fas 1–5-run;
 Fas 6-rapporten och jämförelsen innehåller den samlade klassificeringen.
 Den historiska körningens orakel, parametrar och evidens är oförändrade; arbetskopians experimentkod har därefter ändrats för Fas 7.
+
+## Förvaltning 2026-12-12
+
+Beroenden, byggverktyg och JDK har uppdaterats; en DPoP-gate har korrigerats
+så att oväntade fel inte räknas som bevis för avslag. Se
+[förvaltningsrapporten](docs/operations/001-maintenance-2026-12-12.md) för
+versionsunderlag, verifiering och begränsningar. DPoP-scenariots 18 varianter
+är därefter verifierade i lokal arbetskopia enligt [Fas 7-rapporten](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md). Historiska evidenspaket och core-klassificeringen är oförändrade.
 
 ## Aktuell extern research
 
@@ -63,7 +71,7 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
   [retry-researchen](docs/research/008-jdk-httpclient-retry-scope.md). Den nya
   experimentkonfigurationen testas separat och ändrar inte Fas 6-historiken.
 
-- Core är avslutat; fyra extended-scenarier är inte körda. OBS använder endast
+- Core är avslutat; tre extended-scenarier är inte körda. OBS använder endast
   de två tillåtna AUTHN-/DPoP-stimulusbyggarna.
 - Flera arbetskopiekörningar i Fas 7 gav tidsmässigt `inconclusive`
   för ett Fas 4-feltest; efter en avgränsad deadlineändring passerade fem
@@ -87,7 +95,7 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
 
 ## Exakt nästa arbete
 
-**Fas 7:s `E001-DPOP-001`** är nästa föreslagna avgränsade slice; dess 18
-redan specificerade varianter och orakel finns i [planen](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md#fas-7--extended-efter-core).
-[CURRENT-WORK.md](CURRENT-WORK.md) anger frågan och gränserna. AUTHN-resultatet
-ändrar inte den avslutade core-evidensen och är inte ett arkitekturbeslut.
+**Fas 7:s `E001-CON-003`** är nästa föreslagna avgränsade slice: de två
+specificerade media-type-varianterna finns i [experimentets scenarioorakel](docs/experiments/001-version-bound-direct-api-flow.md#5-scenario--och-förväntansmatris).
+[CURRENT-WORK.md](CURRENT-WORK.md) anger gränserna. AUTHN- och DPoP-resultaten
+ändrar inte den avslutade core-evidensen och är inte arkitekturbeslut.

@@ -1,0 +1,154 @@
+{
+  "runId": "phase7-dpop-review-fix-20261212",
+  "suite": {
+    "tests": 69,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0
+  },
+  "cli": {
+    "execution": {
+      "status": "pass",
+      "variantsByStatus": {
+        "pass": 18
+      }
+    },
+    "independent-validation": {
+      "status": "pass",
+      "variantsByStatus": {
+        "pass": 18
+      }
+    },
+    "changed-decision": {
+      "status": "inconclusive",
+      "variantsByStatus": {
+        "inconclusive": 1,
+        "pass": 17
+      }
+    },
+    "missing-export": {
+      "status": "inconclusive",
+      "variantsByStatus": {
+        "inconclusive": 1,
+        "pass": 17
+      }
+    },
+    "restored-validation": {
+      "status": "pass",
+      "variantsByStatus": {
+        "pass": 18
+      }
+    }
+  },
+  "variants": {
+    "resource-bad-signature": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "d7d2d1586aa77ae2f165975cd0a67f6bd4fa6cf5d7a0cea9d6d110c78c94994e"
+    },
+    "resource-bearer-token-as-dpop": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "64e60da06e24d33fcba899ab00b1d16e287f0b80a3f51ec3eb9f60487a8e4821"
+    },
+    "resource-disallowed-algorithm": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "64926f9745f815094c5b434446f251b44ba38c97094a53985a3a7014e2ba23f9"
+    },
+    "resource-dpop-token-as-bearer": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "2df62357c781e4e5cea89fe184fca30a7dee7639154d1f7fda4fc901e3981faf"
+    },
+    "resource-invalid-time": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "3d0497b049a8f1c6c85be777c052e91c1b666d19570cfefb016cf3a2e79ad05d"
+    },
+    "resource-missing": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "69a2b81859cb536c333e17c3da2465d885d476014942862fddc22d11b185a298"
+    },
+    "resource-replayed-jti": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "6ea3e820f6ed0f66f534e82a49700d380e87a2b71f633422f1a69d06a315aaba"
+    },
+    "resource-wrong-ath": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "76e519c1c019acbb498d0921b7435637afc09f8c4cecd026adb5323c269c0cf3"
+    },
+    "resource-wrong-htm": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "da5ce1fd4b2ac3eec09d9b4a79fb56c923497ec1e9368140c1e5f085aff9610b"
+    },
+    "resource-wrong-htu": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "44df7514aea99b7e58d6060dc6fac82c01a89183179bbe7524da75ed4b97c195"
+    },
+    "resource-wrong-key": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "c71d78e0c856c6bb0171029a38b96f0aba4376867d7509caf30130015ec192bf"
+    },
+    "token-bad-signature": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "297f240f87a10f7823e90681519855dc5e2270a83adf7e7560eb3f1f4b7ac3d4"
+    },
+    "token-disallowed-algorithm": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "cf0a063209696dea860e15e47fee7acd6fe9b32febe4614b5c9f004d5b5501be"
+    },
+    "token-invalid-time": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "abb227df94d7c252e4b647ba3d73739b22776552b25f74636c38f261432ef204"
+    },
+    "token-missing": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "c817cd6dbe67b0c88546b147816374f9a6573762a858b3817ac3f1109da41e0f"
+    },
+    "token-replayed-jti": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "cb06130a65bd32c70953eabf55b5357d87219ae166ce530bcc37a04920478eea"
+    },
+    "token-wrong-htm": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "396387012b890b53842a6ca23b12fac3473e0f7972486ee931c45709e260c483"
+    },
+    "token-wrong-htu": {
+      "status": "pass",
+      "scannedChannels": 22,
+      "canaryHits": 0,
+      "manifestSha256": "225dd52c0c5ff47124cf25701d075d2b48de6390b19410bf8985e1003e871f51"
+    }
+  },
+  "runtimePrivateStateRemoved": true
+}
