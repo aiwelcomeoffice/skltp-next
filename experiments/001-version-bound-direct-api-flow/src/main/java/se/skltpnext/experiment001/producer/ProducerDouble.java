@@ -27,6 +27,7 @@ import se.skltpnext.experiment001.authorization.NimbusDpopGate;
 import se.skltpnext.experiment001.contract.ContractValidators;
 import se.skltpnext.experiment001.evidence.CanaryRegistry;
 import se.skltpnext.experiment001.evidence.JsonSupport;
+import se.skltpnext.experiment001.release.ExperimentRelease;
 import se.skltpnext.experiment001.metadata.MetadataStores;
 import se.skltpnext.experiment001.telemetry.TelemetryRecorder;
 
@@ -54,7 +55,7 @@ public final class ProducerDouble implements HttpHandler {
     private final URI producerEndpoint;
     private final String endpointId;
     private final MetadataStores metadataStores;
-    private final ContractValidators contracts = new ContractValidators();
+    private final ContractValidators contracts;
     private volatile InMemoryDPoPSingleUseChecker dpopChecker;
     private volatile LocalPolicyDecision localPolicyDecision;
     private DoubleFault fault = DoubleFault.NONE;
@@ -69,6 +70,7 @@ public final class ProducerDouble implements HttpHandler {
     public ProducerDouble(Path runtimeRoot, String runId, URI producerEndpoint, String endpointId) {
         this.endpointId = endpointId;
         this.runtimeRoot = runtimeRoot;
+        contracts = new ContractValidators(ExperimentRelease.forRuntime(runtimeRoot));
         this.runId = runId;
         this.producerEndpoint = producerEndpoint;
         metadataStores = new MetadataStores(runtimeRoot, endpointId, null);
@@ -96,9 +98,23 @@ public final class ProducerDouble implements HttpHandler {
                         return;
                     }
                 }
-                var providerRequest = contracts.observeRequest("provider", requestUri,
-                        exchange.getRequestHeaders().getFirst("Accept"));
+                String accept = exchange.getRequestHeaders().getFirst("Accept");
+                String contentType = exchange.getRequestHeaders().getFirst("Content-Type");
+                var providerRequest = contracts.observeRequest("provider", requestUri, accept, contentType);
                 telemetry.contract(providerRequest.role(), providerRequest.phase(), providerRequest.result());
+                // Local profile for single media types on this bodyless read, separate from Kappa.
+                boolean unsupported = contentType != null && !contentType.equalsIgnoreCase("application/json");
+                boolean unacceptable = accept != null && accept.matches("[^/,;* ]+/[^/,;* ]+")
+                        && !accept.equalsIgnoreCase("application/json");
+                if (unsupported || unacceptable) {
+                    String reason = unsupported ? "unsupported-media-type" : "not-acceptable";
+                    telemetry.decision("producer.media-type", "contract_validation", "deny", reason);
+                    telemetry.network(callerContext, "producer-b", endpointId, "GET", "/synthetic-records/{recordId}", false);
+                    sendProblem(exchange, telemetry, unsupported ? 415 : 406,
+                            "urn:skltp-next:experiment-001:error:" + reason,
+                            unsupported ? "Unsupported Media Type" : "Not Acceptable", null);
+                    return;
+                }
                 if (!providerRequest.passed()) {
                     telemetry.decision("producer.contract-request", "contract_validation", "deny", "invalid-request");
                     telemetry.network(callerContext, "producer-b", endpointId, "GET", "/synthetic-records/{recordId}", false);
@@ -433,7 +449,10 @@ public final class ProducerDouble implements HttpHandler {
         problem.put("title", title);
         problem.put("status", status);
         String body = JsonSupport.compact(problem);
-        var providerResponse = contracts.validateProviderError(status, body);
+        // Only the original 1.0.0 experiment sends a deliberately undocumented 415.
+        var providerResponse = status == 415 && contracts.contractVersion().equals(ExperimentRelease.CORE.version())
+                ? contracts.observeResponse("provider", status, "application/problem+json", body)
+                : contracts.validateProviderError(status, body);
         telemetry.contract(providerResponse.role(), providerResponse.phase(), providerResponse.result());
         telemetry.externalError(status, challenge == null ? "none" : challengeClass(challenge), problemType);
         if (challenge != null) {

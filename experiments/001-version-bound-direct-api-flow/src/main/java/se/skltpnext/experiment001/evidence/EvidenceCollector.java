@@ -691,7 +691,7 @@ public final class EvidenceCollector {
         }
     }
 
-    private static String git(String... args) {
+    static String git(String... args) {
         List<String> command = new ArrayList<>();
         command.add("git");
         command.addAll(List.of(args));

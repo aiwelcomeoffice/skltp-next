@@ -8,7 +8,6 @@ import java.util.Set;
 
 public final class ReleaseValidator {
     private static final String ROOT = "experiment-001/";
-    private static final String DEFAULT_INDEX = ROOT + "release/index-1.0.0.json";
     private static final Set<String> REQUIRED_TYPES = Set.of(
             "purpose", "responsibility", "semantics", "contract", "contract-overlay",
             "discovery-profile", "membership-profile", "iam-profile",
@@ -16,7 +15,11 @@ public final class ReleaseValidator {
             "scenario-catalog");
 
     public ReleaseSelection validate() {
-        return validateIndex(DEFAULT_INDEX);
+        return validate(ExperimentRelease.CORE);
+    }
+
+    public ReleaseSelection validate(ExperimentRelease release) {
+        return validateIndex(release.index(), release);
     }
 
     /**
@@ -25,12 +28,13 @@ public final class ReleaseValidator {
      * {@code digest-mutation}). The pinned {@code valid} release index is never mutated.
      */
     public ReleaseSelection validateFixture(String variantId) {
-        return validateIndex(ROOT + "release/fixtures/index-" + variantId + "-1.0.0.json");
+        return validateIndex(ROOT + "release/fixtures/index-" + variantId + "-1.0.0.json", ExperimentRelease.CORE);
     }
 
-    private ReleaseSelection validateIndex(String indexResourcePath) {
+    private ReleaseSelection validateIndex(String indexResourcePath, ExperimentRelease release) {
         JsonNode index = JsonSupport.readResource(indexResourcePath);
-        JsonNode schema = JsonSupport.readResource(ROOT + "schemas/release-index.schema.json");
+        String schemaName = release == ExperimentRelease.CORE ? "release-index" : "release-index-" + release.version();
+        JsonNode schema = JsonSupport.readResource(ROOT + "schemas/" + schemaName + ".schema.json");
         JsonSupport.validate(schema, index, "release index");
 
         Set<String> types = new HashSet<>();
@@ -41,6 +45,10 @@ public final class ReleaseValidator {
                         "Ambiguous release reference type: " + type);
             }
             String path = reference.required("path").textValue();
+            if (type.equals("contract") && (!release.contract().equals(ROOT + path)
+                    || !release.version().equals(reference.required("version").asText())
+                    || !release.version().equals(JsonSupport.readResource(ROOT + path).required("info").required("version").asText())))
+                throw new IllegalArgumentException("Contract does not match the selected release");
             String actual = JsonSupport.sha256(JsonSupport.readResourceBytes(ROOT + path));
             String expected = reference.required("sha256").textValue();
             if (!expected.equals(actual)) {

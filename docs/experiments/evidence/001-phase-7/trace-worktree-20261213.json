@@ -1,0 +1,98 @@
+{
+  "runId" : "phase7-trace-20261213",
+  "scenarioId" : "E001-OBS-003",
+  "sourceCommit" : "fbae1bbe658d28239e560f2be01f4c5e23adc01d",
+  "dirty" : true,
+  "pomSha256" : "831747e2eec03d5b4f804b0909ffd43dcda6720a662d11a8d6fb0c7c805fe0cb",
+  "releaseVersion" : "1.0.0",
+  "releaseSha256" : "bc9df8ed6965e95a86e4416f4285fbb36ce8ae62dcaf778fcbe06e28fdca5340",
+  "parameterSetId" : "E001-PARAMS-1.0.0",
+  "contractVersion" : "1.0.0",
+  "contractSha256" : "4b797d6aeed9960f72131f6de46cb72e113e389a1dddc347b270155745d34639",
+  "validator" : "kappa-2.1.1",
+  "variants" : {
+    "all-zero" : {
+      "status" : "pass",
+      "reason" : "zero-trace-id",
+      "action" : "restarted",
+      "parentMatches" : true,
+      "propagationSafe" : true,
+      "authorizationResult" : "allow",
+      "httpStatus" : 200,
+      "recoveryPassed" : true,
+      "dependencyMillis" : [ 67, 72, 60 ]
+    },
+    "disallowed-tracestate" : {
+      "status" : "pass",
+      "reason" : "external-state-disallowed",
+      "action" : "sanitized",
+      "parentMatches" : true,
+      "propagationSafe" : true,
+      "authorizationResult" : "allow",
+      "httpStatus" : 200,
+      "recoveryPassed" : true,
+      "dependencyMillis" : [ 57, 55, 56 ]
+    },
+    "malformed" : {
+      "status" : "pass",
+      "reason" : "malformed",
+      "action" : "restarted",
+      "parentMatches" : true,
+      "propagationSafe" : true,
+      "authorizationResult" : "allow",
+      "httpStatus" : 200,
+      "recoveryPassed" : true,
+      "dependencyMillis" : [ 94, 65, 62 ]
+    },
+    "oversized" : {
+      "status" : "pass",
+      "reason" : "oversized",
+      "action" : "restarted",
+      "parentMatches" : true,
+      "propagationSafe" : true,
+      "authorizationResult" : "allow",
+      "httpStatus" : 200,
+      "recoveryPassed" : true,
+      "dependencyMillis" : [ 66, 58, 55 ]
+    }
+  },
+  "channels" : {
+    "console.log" : {
+      "sha256" : "09b583242b57548a4be695f9a35a89b0c7e32a93fb830e60dfeb3e5a4967ba66",
+      "hits" : 0
+    },
+    "events/audit/records.jsonl" : {
+      "sha256" : "636d2b8ebe3613e9f40913802bdc8329e1b382014455ab188b3bcdc7d2eb8687",
+      "hits" : 0
+    },
+    "events/contract/validations.jsonl" : {
+      "sha256" : "d9f2816cd6b11cc18f2424f278db1f0ca2f069f7801db166d621b4a806aee431",
+      "hits" : 0
+    },
+    "events/network/payload-call-ledger.jsonl" : {
+      "sha256" : "05cdb4e45b1d91ecbfead2be545722e2c8eb32f489d9fe14e67c5f7af1a7f83f",
+      "hits" : 0
+    },
+    "events/telemetry/decisions.jsonl" : {
+      "sha256" : "830d1bce4ea826999c4a461a6fbf93857e4c6c5de00670853b87b1a96affd740",
+      "hits" : 0
+    },
+    "events/telemetry/dependencies.jsonl" : {
+      "sha256" : "b29d3effe9c97a13d0639a6518e5c4c9ddf7e21fedb2009699451efa61d1f579",
+      "hits" : 0
+    },
+    "events/telemetry/metadata.jsonl" : {
+      "sha256" : "fa9696ddd05d5e7348716aec0c037ca4585e56d07d6bc83fe8de7d9821a84eed",
+      "hits" : 0
+    },
+    "events/telemetry/spans.jsonl" : {
+      "sha256" : "178559e7444b389581ec41b3b966852e79b29bd140a60ac3bd7d161d2ee43b47",
+      "hits" : 0
+    },
+    "private/trace.jsonl" : {
+      "sha256" : "b6cf8e8f5539dd36da93393916b612a68fbc9832684e48533958526431a87aee",
+      "hits" : 0
+    }
+  },
+  "status" : "pass"
+}

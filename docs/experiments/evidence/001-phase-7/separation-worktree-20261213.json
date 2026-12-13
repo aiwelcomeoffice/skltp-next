@@ -1,0 +1,148 @@
+{
+  "runId" : "phase7-separation-20261213",
+  "scenarioId" : "E001-OBS-004",
+  "sourceCommit" : "fbae1bbe658d28239e560f2be01f4c5e23adc01d",
+  "dirty" : true,
+  "pomSha256" : "831747e2eec03d5b4f804b0909ffd43dcda6720a662d11a8d6fb0c7c805fe0cb",
+  "releaseVersion" : "1.0.0",
+  "releaseSha256" : "bc9df8ed6965e95a86e4416f4285fbb36ce8ae62dcaf778fcbe06e28fdca5340",
+  "parameterSetId" : "E001-PARAMS-1.0.0",
+  "contractVersion" : "1.0.0",
+  "contractSha256" : "4b797d6aeed9960f72131f6de46cb72e113e389a1dddc347b270155745d34639",
+  "validator" : "kappa-2.1.1",
+  "variants" : {
+    "forged-valid-trace-id" : {
+      "status" : "pass",
+      "sourceRunId" : "phase7-trace-20261213",
+      "sourceReportSha256" : "c3c60181ce205cc487a68080a020e07623f3dc3ff9d5d873a3e66cb8e725746c",
+      "traceRef" : "22cc1661464646739860a4fcb711ab43",
+      "distinctReferences" : true,
+      "calls" : [ {
+        "auditRef" : "AUDIT-679ac1c4-5951-4c11-b0af-eba8f553ba97",
+        "decisionRef" : "DECISION-fffd0176-c55d-4968-a61b-f6db3321c00c",
+        "expectedHttpStatus" : 200,
+        "httpStatus" : 200,
+        "policyResult" : "allow",
+        "traceLinked" : true,
+        "resourceMatches" : true,
+        "decisionMatchesAudit" : true,
+        "contractPassed" : true,
+        "operationPassed" : true,
+        "passed" : true
+      }, {
+        "auditRef" : "AUDIT-e43ec8b5-69a7-48a2-b9f2-b1a15ba8aa7f",
+        "decisionRef" : "DECISION-37789d56-9de6-44e8-8dc7-91a1fe0c3304",
+        "expectedHttpStatus" : 200,
+        "httpStatus" : 200,
+        "policyResult" : "allow",
+        "traceLinked" : true,
+        "resourceMatches" : true,
+        "decisionMatchesAudit" : true,
+        "contractPassed" : true,
+        "operationPassed" : true,
+        "passed" : true
+      }, {
+        "auditRef" : "AUDIT-1aade880-34da-47fe-bbea-e128e2eab923",
+        "decisionRef" : "DECISION-631ed6e0-1e23-41c7-a2c5-5214a552d37c",
+        "expectedHttpStatus" : 403,
+        "httpStatus" : 403,
+        "policyResult" : "deny",
+        "traceLinked" : true,
+        "resourceMatches" : true,
+        "decisionMatchesAudit" : true,
+        "contractPassed" : true,
+        "operationPassed" : true,
+        "passed" : true
+      } ],
+      "dependencyMillis" : [ 65, 62, 24, 19 ]
+    },
+    "reused-known-trace-id" : {
+      "status" : "pass",
+      "sourceRunId" : "phase7-trace-20261213",
+      "sourceReportSha256" : "c3c60181ce205cc487a68080a020e07623f3dc3ff9d5d873a3e66cb8e725746c",
+      "traceRef" : "2e7e3188c0f75a145ec6ee5dda8d9ae6",
+      "distinctReferences" : true,
+      "calls" : [ {
+        "auditRef" : "AUDIT-7d1b9ccb-782b-484f-a14e-dd3836e24eac",
+        "decisionRef" : "DECISION-6de071c5-3c58-42bc-b0ba-10b8ddda3d86",
+        "expectedHttpStatus" : 200,
+        "httpStatus" : 200,
+        "policyResult" : "allow",
+        "traceLinked" : true,
+        "resourceMatches" : true,
+        "decisionMatchesAudit" : true,
+        "contractPassed" : true,
+        "operationPassed" : true,
+        "passed" : true
+      }, {
+        "auditRef" : "AUDIT-48c6416d-3000-4063-9343-e9ec75be1241",
+        "decisionRef" : "DECISION-1069e4a8-649d-42fa-85c2-7aeec2ca4566",
+        "expectedHttpStatus" : 200,
+        "httpStatus" : 200,
+        "policyResult" : "allow",
+        "traceLinked" : true,
+        "resourceMatches" : true,
+        "decisionMatchesAudit" : true,
+        "contractPassed" : true,
+        "operationPassed" : true,
+        "passed" : true
+      }, {
+        "auditRef" : "AUDIT-42d82349-1cd5-4bcf-bd4d-acb30f77bae9",
+        "decisionRef" : "DECISION-c67a8c54-342d-43d7-afdc-3064687b6f84",
+        "expectedHttpStatus" : 403,
+        "httpStatus" : 403,
+        "policyResult" : "deny",
+        "traceLinked" : true,
+        "resourceMatches" : true,
+        "decisionMatchesAudit" : true,
+        "contractPassed" : true,
+        "operationPassed" : true,
+        "passed" : true
+      } ],
+      "dependencyMillis" : [ 74, 65, 27, 24 ]
+    }
+  },
+  "channels" : {
+    "console.log" : {
+      "sha256" : "09b583242b57548a4be695f9a35a89b0c7e32a93fb830e60dfeb3e5a4967ba66",
+      "hits" : 0
+    },
+    "events/audit/records.jsonl" : {
+      "sha256" : "03ef0861af0dee8c3eceed825c14e246b4ca6d6239b63005677ba503b26de752",
+      "hits" : 0
+    },
+    "events/contract/validations.jsonl" : {
+      "sha256" : "819989d3e7b346c361b7cd589562c487c428b2099463218f2daf29af29e3f3ae",
+      "hits" : 0
+    },
+    "events/errors/external.jsonl" : {
+      "sha256" : "778610ff237924e7567199e0199134ed7c2be500b726c89c4eedaa8f04133477",
+      "hits" : 0
+    },
+    "events/network/payload-call-ledger.jsonl" : {
+      "sha256" : "fe3bec5ad8194388c158fd64fa9874755f48e76f4c505b7c5dd943267760925f",
+      "hits" : 0
+    },
+    "events/telemetry/decisions.jsonl" : {
+      "sha256" : "ba1680c8772a54f1f74d1c60a00aa55009859bce47582186a2e4a3b02ecb3c6a",
+      "hits" : 0
+    },
+    "events/telemetry/dependencies.jsonl" : {
+      "sha256" : "eb12d5efa70f3fb9528ed9cc954482ca1867ea1b96076b90d5b5affcd7d353d1",
+      "hits" : 0
+    },
+    "events/telemetry/metadata.jsonl" : {
+      "sha256" : "367224e90d5d623a9b54bd25a7950f60a44dfe782305bff0a04b0872325c146e",
+      "hits" : 0
+    },
+    "events/telemetry/spans.jsonl" : {
+      "sha256" : "5e1589c96f8180fc1693cccbfd970c4f78d520551a78148247c349750e9c80a2",
+      "hits" : 0
+    },
+    "private/separation.jsonl" : {
+      "sha256" : "6015cd8485dd7b36046d0780cfceb9aa711381638bde920e09495227a4be7981",
+      "hits" : 0
+    }
+  },
+  "status" : "pass"
+}

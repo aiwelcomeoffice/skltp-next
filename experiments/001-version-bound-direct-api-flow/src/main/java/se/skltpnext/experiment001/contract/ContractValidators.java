@@ -14,6 +14,7 @@ import io.swagger.v3.parser.OpenAPIV3Parser;
 import io.swagger.v3.parser.core.models.ParseOptions;
 import io.swagger.v3.parser.core.models.SwaggerParseResult;
 import se.skltpnext.experiment001.evidence.JsonSupport;
+import se.skltpnext.experiment001.release.ExperimentRelease;
 
 import java.io.IOException;
 import java.net.URI;
@@ -24,20 +25,35 @@ import java.nio.file.Path;
 import java.util.List;
 
 public final class ContractValidators {
-    public static final String CONTRACT_RESOURCE =
-            "experiment-001/contracts/read-api-1.0.0.openapi.json";
+    public static final String CONTRACT_RESOURCE = ExperimentRelease.CORE.contract();
+    private final ExperimentRelease release;
     private final URL contractUrl;
     private final OpenApi3 kappaContract;
     private final RequestValidator kappaValidator;
 
-    public ContractValidators() {
-        contractUrl = requiredUrl(CONTRACT_RESOURCE);
+    public ContractValidators() { this(ExperimentRelease.CORE); }
+
+    public ContractValidators(ExperimentRelease release) {
+        this.release = release;
+        contractUrl = requiredUrl(release.contract());
         try {
             kappaContract = new OpenApi3Parser().parse(kappaReadableUrl(contractUrl),
                     List.<AuthOption>of(), true);
             kappaValidator = new RequestValidator(kappaContract);
         } catch (Exception e) {
             throw new IllegalStateException("Kappa could not parse the pinned OpenAPI contract", e);
+        }
+    }
+
+    public String contractVersion() { return release.version(); }
+
+    public static String kappaId() {
+        try (var stream = JsonSupport.requiredResource("META-INF/maven/com.github.erosb/kappa/pom.properties")) {
+            var properties = new java.util.Properties();
+            properties.load(stream);
+            return "kappa-" + properties.getProperty("version");
+        } catch (IOException e) {
+            throw new IllegalStateException("Missing validator metadata", e);
         }
     }
 
@@ -55,7 +71,7 @@ public final class ContractValidators {
         // Swagger materialises OAS's implicit "/" default server. The overlay
         // rejects only an authored servers member, because neither value may be
         // used for runtime discovery.
-        if (JsonSupport.readResource(CONTRACT_RESOURCE).has("servers")) {
+        if (JsonSupport.readResource(release.contract()).has("servers")) {
             throw new IllegalArgumentException("OpenAPI servers must not be a runtime endpoint source");
         }
         if (api.getPaths() == null || api.getPaths().size() != 1
@@ -155,7 +171,12 @@ public final class ContractValidators {
 
     /** Validates observed HTTP values; a rejection is data, never a token failure. */
     public ValidationRecord observeRequest(String role, URI uri, String accept) {
+        return observeRequest(role, uri, accept, null);
+    }
+
+    public ValidationRecord observeRequest(String role, URI uri, String accept, String contentType) {
         var builder = new DefaultRequest.Builder(uri.toString(), Request.Method.GET);
+        if (contentType != null) builder.header("Content-Type", contentType);
         if (accept != null) builder.header("Accept", accept);
         try {
             kappaValidator.validate(builder.build());
@@ -175,6 +196,9 @@ public final class ContractValidators {
     public boolean documentedProblemType(int status, String body) {
         try {
             String type = JsonSupport.MAPPER.readTree(body).path("type").asText();
+            if (status == 415) return release == ExperimentRelease.MEDIA
+                    && type.equals("urn:skltp-next:experiment-001:error:unsupported-media-type");
+            if (status == 406 && type.equals("urn:skltp-next:experiment-001:error:not-acceptable")) return true;
             if (status == 404 && type.equals("urn:skltp-next:experiment-001:error:not-found")) return true;
             for (var oracle : JsonSupport.readResource("experiment-001/profiles/security-errors-phase-2-1.0.0.json").required("errorOracles"))
                 if (oracle.path("httpStatus").asInt() == status && oracle.path("problemType").asText().equals(type)) return true;
@@ -183,13 +207,9 @@ public final class ContractValidators {
     }
 
     public ValidationRecord bindVersion(String offeredVersion) {
-        new se.skltpnext.experiment001.release.ReleaseValidator().validate();
-        String pinnedVersion = null;
-        for (var reference : JsonSupport.readResource("experiment-001/release/index-1.0.0.json").required("references"))
-            if (reference.path("type").asText().equals("contract")) pinnedVersion = reference.required("version").asText();
-        String actualVersion = JsonSupport.readResource(CONTRACT_RESOURCE).required("info").required("version").asText();
-        return new ValidationRecord("binding", "version", actualVersion.equals(pinnedVersion)
-                && actualVersion.equals(offeredVersion) ? "pass" : "denied");
+        var selection = new se.skltpnext.experiment001.release.ReleaseValidator().validate(release);
+        return new ValidationRecord("binding", "version",
+                selection.releaseVersion().equals(offeredVersion) ? "pass" : "denied");
     }
 
     public static SwaggerGateResult validateSwaggerFixture(URL url, boolean expectedValid) {
@@ -216,12 +236,12 @@ public final class ContractValidators {
         }
     }
 
-    private static URL kappaReadableUrl(URL source) {
+    private URL kappaReadableUrl(URL source) {
         if (!"jar".equals(source.getProtocol())) {
             return source;
         }
         Path materialized = Path.of("target/experiment-001/tool-runtime",
-                "read-api-1.0.0.openapi.json");
+                Path.of(release.contract()).getFileName().toString());
         try {
             Files.createDirectories(materialized.getParent());
             Files.writeString(materialized, readUrl(source), StandardCharsets.UTF_8);

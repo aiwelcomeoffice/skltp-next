@@ -1,37 +1,28 @@
-# Experiment 001 – nästa slice: Fas 7 / E001-CON-003
+# Experiment 001 – samlad körning av extended-scenarierna
 
-Uppdaterad: 2026-12-12. Status: `experimental`; nästa slice ej påbörjad.
+Uppdaterad 2026-12-13. Status `experimental`. Föreslagen nästa uppgift,
+ännu inte påbörjad.
 
-Fas 6 core är `styrkt` inom sitt avgränsade scope. Fas 7:s nio AUTHN-varianter
-och 18 DPoP-varianter är verifierade i lokal syntetisk arbetskopia. Se
-[AUTHN-underlaget](docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md),
-[DPoP-rapporten](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md)
-och [PROJECT-STATE.md](PROJECT-STATE.md). Detta är inte en ny core-closeout
-eller produktionsprofil.
-
-DPoP-granskningens rättningar slutfördes 2026-12-12. De omfattar säker
-felklassning, replayordning och fortsatt körning efter variantfel. Se
-[verifieringen efter kodgranskning](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md#rättningar-efter-kodgranskning-2026-12-12).
-
-Varningsstädningen slutfördes 2026-12-12 med varningsfri Java-kompilering
-och 69 godkända Maven-tester. Se
-[förvaltningsrapporten](docs/operations/001-maintenance-2026-12-12.md#varningsstädning-2026-12-12).
+[OBS-004](docs/experiments/001-version-bound-direct-api-flow-phase-7-separation-report.md)
+verifierade att två externa trace-id:n gav sex separata beslut och auditposter.
+Alla fem scenarier i Fas 7 har nu lokal evidens från separata körningar enligt
+[projektets nuläge](PROJECT-STATE.md).
 
 ## Nästa verifierbara fråga
 
-Kan `wrong-content-type` och `unacceptable-accept` i `E001-CON-003` observeras
-och bedömas oberoende med de förväntningar som redan anges i
-[experimentets scenarioorakel](docs/experiments/001-version-bound-direct-api-flow.md#5-scenario--och-förväntansmatris)
-och [Fas 7-planen](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md#fas-7--extended-efter-core)?
+Kan ett gemensamt körflöde enligt [implementationsplanen](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md)
+köra och omvalidera exakt 35 extended-varianter utan att blanda releaser,
+privat tillstånd eller evidens mellan scenarier?
 
-## Avgränsning
+- Följ [variantregistret](docs/experiments/001-version-bound-direct-api-flow.md#5-scenario--och-förväntansmatris).
+  Använd 1.0.0 för AUTHN, DPoP och OBS, 1.0.1 för CON-003 och parametrar
+  1.0.0. Behåll 415 i 1.0.0 som separat negativ kontroll.
+- Återanvänd [befintliga körkommandon](experiments/001-version-bound-direct-api-flow/README.md).
+  Omvalidera varje scenario före stopp. OBS-004 behöver den avslutade
+  OBS-003-körningens rapport, span och auditposter.
+- Kontrollera att saknade, dubbla eller felaktiga resultat upptäcks, även
+  vid avbrott. Verifiera läckageskanning och städning av privat tillstånd.
+  Kör hela testsviten.
 
-- Inventera befintligt OpenAPI-kontrakt, media-type-validering och evidens före
-  minsta nödvändiga implementation.
-- Behåll core-orakel, kontrakt, tidsgränser och historiska releaseartefakter;
-  behandla eventuella core-falsifieringar enligt ursprungliga kriterier.
-- Testa negativa fall och positiv återhämtning samt validera säkra
-  observationskanaler oberoende. Dokumentera full svit och begränsningar.
-- Övriga extended-scenarier, ny infrastruktur och produktionsbeslut ligger
-  utanför slicen. JDK-klientens retryevidens gäller endast testade situationer;
-  se [retry-researchen](docs/research/008-jdk-httpclient-retry-scope.md).
+Behåll core-orakel, tidsgränser, kontrakt, historisk evidens och befintlig
+core-klassificering. Produktionsbeslut ligger utanför uppgiften.

@@ -214,12 +214,12 @@ public final class ScenarioEngine {
     }
 
     public void reset() {
-        postReset(environment.authorizationServerEndpoint().resolve("/__drain"));
-        postReset(environment.producerEndpoint().resolve("/__drain"));
+        postControl(environment.authorizationServerEndpoint().resolve("/__drain"));
+        postControl(environment.producerEndpoint().resolve("/__drain"));
         PhaseThreeScenarioRunner.restoreMetadata(runtimeRoot, environment);
-        postReset(environment.secondProducerEndpoint().resolve("/__reset"));
-        postReset(environment.authorizationServerEndpoint().resolve("/__reset"));
-        postReset(environment.producerEndpoint().resolve("/__reset"));
+        postControl(environment.secondProducerEndpoint().resolve("/__reset"));
+        postControl(environment.authorizationServerEndpoint().resolve("/__reset"));
+        postControl(environment.producerEndpoint().resolve("/__reset"));
     }
 
     public void resetForScenario(String scenarioId, String variantId) {
@@ -259,16 +259,20 @@ public final class ScenarioEngine {
                 && Files.isRegularFile(runtimeRoot.resolve("metadata/iam-rev-1.jws.json"));
     }
 
-    private void postReset(URI uri) {
+    void denyLocalPolicy() {
+        postControl(environment.producerEndpoint().resolve("/__policy/deny"));
+    }
+
+    private void postControl(URI uri) {
         try {
             HttpResponse<Void> response = controlClient.send(HttpRequest.newBuilder(uri)
                     .timeout(Duration.ofSeconds(2)).POST(HttpRequest.BodyPublishers.noBody()).build(),
                     HttpResponse.BodyHandlers.discarding());
             if (response.statusCode() != 200) {
-                throw new IllegalStateException("State reset failed");
+                throw new IllegalStateException("Control request failed");
             }
         } catch (Exception e) {
-            throw new IllegalStateException("State reset dependency failed", e);
+            throw new IllegalStateException("Control request dependency failed", e);
         }
     }
 

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:media-report-phase-7:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId", "scenarioId", "sourceCommit", "dirty", "pomSha256", "releaseVersion", "releaseSha256",
+    "parameterSetId", "contractVersion", "contractSha256", "validator", "variants", "channels", "status"],
+  "properties": {
+    "runId": {"type": "string", "pattern": "^[a-zA-Z0-9._-]{1,64}$"},
+    "scenarioId": {"const": "E001-CON-003"},
+    "sourceCommit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "dirty": {"type": "boolean"},
+    "pomSha256": {"$ref": "#/$defs/digest"},
+    "releaseVersion": {"enum": ["1.0.0", "1.0.1"]},
+    "releaseSha256": {"$ref": "#/$defs/digest"},
+    "parameterSetId": {"const": "E001-PARAMS-1.0.0"},
+    "contractVersion": {"type": "string"},
+    "contractSha256": {"$ref": "#/$defs/digest"},
+    "validator": {"const": "kappa-2.1.1"},
+    "variants": {
+      "type": "object",
+      "required": ["wrong-content-type", "unacceptable-accept"],
+      "maxProperties": 2,
+      "additionalProperties": {"$ref": "#/$defs/variant"}
+    },
+    "channels": {
+      "type": "object",
+      "minProperties": 10,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "hits"],
+        "properties": {
+          "sha256": {"$ref": "#/$defs/digest"},
+          "hits": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "status": {"$ref": "#/$defs/status"}
+  },
+  "if": {"properties": {"releaseVersion": {"const": "1.0.1"}}},
+  "then": {"properties": {"contractVersion": {"const": "1.0.1"}}},
+  "else": {"properties": {"contractVersion": {"const": "1.0.0"}}},
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"enum": ["pass", "fail", "inconclusive"]},
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "expectedStatus", "httpStatus", "documented", "problemMatches", "providerPassed",
+        "consumerPassed", "deniedBeforeRead", "recoveryPassed", "dependencyMillis"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "expectedStatus": {"enum": [406, 415]},
+        "httpStatus": {"type": "integer", "minimum": 0, "maximum": 599},
+        "documented": {"type": "boolean"},
+        "problemMatches": {"type": "boolean"},
+        "providerPassed": {"type": "boolean"},
+        "consumerPassed": {"type": "boolean"},
+        "deniedBeforeRead": {"type": "boolean"},
+        "recoveryPassed": {"type": "boolean"},
+        "dependencyMillis": {"type": "array", "maxItems": 3, "items": {"type": "integer", "minimum": 0}}
+      }
+    }
+  }
+}

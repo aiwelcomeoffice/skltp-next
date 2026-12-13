@@ -1,0 +1,82 @@
+{
+  "runId" : "phase7-media-101-20261213",
+  "scenarioId" : "E001-CON-003",
+  "sourceCommit" : "fbae1bbe658d28239e560f2be01f4c5e23adc01d",
+  "dirty" : true,
+  "pomSha256" : "831747e2eec03d5b4f804b0909ffd43dcda6720a662d11a8d6fb0c7c805fe0cb",
+  "releaseVersion" : "1.0.1",
+  "releaseSha256" : "6c74bee5ff116a41f89f235aa8faaa2743768457c37539d8f77b7349c5596cbc",
+  "parameterSetId" : "E001-PARAMS-1.0.0",
+  "contractVersion" : "1.0.1",
+  "contractSha256" : "385f627cc2c2f99a69563997493777b62b35a2afef47ec66abae80a31f1354d3",
+  "validator" : "kappa-2.1.1",
+  "variants" : {
+    "unacceptable-accept" : {
+      "status" : "pass",
+      "expectedStatus" : 406,
+      "httpStatus" : 406,
+      "documented" : true,
+      "problemMatches" : true,
+      "providerPassed" : true,
+      "consumerPassed" : true,
+      "deniedBeforeRead" : true,
+      "recoveryPassed" : true,
+      "dependencyMillis" : [ 69, 64, 60 ]
+    },
+    "wrong-content-type" : {
+      "status" : "pass",
+      "expectedStatus" : 415,
+      "httpStatus" : 415,
+      "documented" : true,
+      "problemMatches" : true,
+      "providerPassed" : true,
+      "consumerPassed" : true,
+      "deniedBeforeRead" : true,
+      "recoveryPassed" : true,
+      "dependencyMillis" : [ 111, 69, 73 ]
+    }
+  },
+  "channels" : {
+    "console.log" : {
+      "sha256" : "09b583242b57548a4be695f9a35a89b0c7e32a93fb830e60dfeb3e5a4967ba66",
+      "hits" : 0
+    },
+    "events/audit/records.jsonl" : {
+      "sha256" : "c80de06eb32a757a31d0e1524bd67998f511c12f8b04d871e235c2e2e36d4da4",
+      "hits" : 0
+    },
+    "events/contract/validations.jsonl" : {
+      "sha256" : "35ba9dda02c1d28fe651324722781adae56c0c1ac4494175e64cf172f9308015",
+      "hits" : 0
+    },
+    "events/errors/external.jsonl" : {
+      "sha256" : "1b9642ef5006f89b35f0c84df756debea05fe56c0c2ead8bbe63c305f059e7f6",
+      "hits" : 0
+    },
+    "events/network/payload-call-ledger.jsonl" : {
+      "sha256" : "bf83ad1b8520794fc1099679304fde44cfad8a72bf7263cb339f29930c670a47",
+      "hits" : 0
+    },
+    "events/telemetry/decisions.jsonl" : {
+      "sha256" : "008778f67d4b232260a8b64b015c8cb8d560a19c0ce062aaaa92a0e8a9652a7f",
+      "hits" : 0
+    },
+    "events/telemetry/dependencies.jsonl" : {
+      "sha256" : "8521c24edd7c5afebf62e457893aead49b152211524391dada5bfac204a3a6d7",
+      "hits" : 0
+    },
+    "events/telemetry/metadata.jsonl" : {
+      "sha256" : "1dfe60c96f9785551faa4136617f51a6235ad064be39c2dc30a3800848b2458d",
+      "hits" : 0
+    },
+    "events/telemetry/spans.jsonl" : {
+      "sha256" : "dd4be7830341b9be6ad174eacd50f99404c5d411e01bf0df2a5ab355ed834808",
+      "hits" : 0
+    },
+    "private/media.jsonl" : {
+      "sha256" : "92372c00c3e6212302ae0663c2dcf4ce8f902ef0f57b5fec48560916bdba2f40",
+      "hits" : 0
+    }
+  },
+  "status" : "pass"
+}

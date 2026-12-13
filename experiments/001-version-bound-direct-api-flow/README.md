@@ -16,7 +16,14 @@ Modulen är en syntetisk lokal experimentharness med 66 kombinationer:
 Experiment 001 är **`styrkt` inom core-scope** efter två rena oberoende körningar.
 Se [Fas 6-rapporten](../../docs/experiments/001-version-bound-direct-api-flow-phase-6-report.md).
 Fas 7:s `E001-AUTHN-001` och `E001-DPOP-001` är verifierade i lokal
-arbetskopia; tre övriga extended-scenarier återstår. Se [Fas 7-underlaget](../../docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md).
+arbetskopia. För `E001-CON-003` innehåller kontrakt 1.0.1 både 406 och 415.
+Kontrakt 1.0.0 saknar 415 och används som negativ kontroll.
+[E001-OBS-003](../../docs/experiments/001-version-bound-direct-api-flow-phase-7-trace-report.md)
+klarade alla fyra varianterna i 1.0.0.
+[E001-OBS-004](../../docs/experiments/001-version-bound-direct-api-flow-phase-7-separation-report.md)
+klarade båda varianterna med sex separata beslut och auditposter i 1.0.0.
+Se även [medietypsrapporten](../../docs/experiments/001-version-bound-direct-api-flow-phase-7-media-report.md)
+och [Fas 7-underlaget](../../docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md).
 
 Fas 5 omfattar endast `E001-OBS-001/baseline` (fem självständiga stimuli)
 och `E001-OBS-002/baseline` (fyra självständiga stimuli). De två tillåtna
@@ -373,3 +380,108 @@ bearer-kontrollfallet: ett obundet bearer-token får utfärdas, men inget
 DPoP-bundet token. Det svaret innehåller token och hålls privat; exporterad
 HTTP-kanal innehåller endast en fast markör. Stop tar bort privata nycklar,
 fixtures och canaryregister, så full omskanning kräver en ny körning.
+
+## Fas 7 – medietyper
+
+Använd release **1.0.1** för `E001-CON-003`. Den är avgränsad till detta
+scenario. Core, AUTHN, DPoP och OBS fortsätter med 1.0.0. Parametrarna är
+1.0.0 i båda fallen. Bygg enligt ovan och ange ett nytt körnings-id.
+
+```bash
+export RUN_ID="phase7-media-101-$(date +%s)"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar prepare-fixtures \
+  --run-id "$RUN_ID" --release 1.0.1 --parameters 1.0.0
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate \
+  --run-id "$RUN_ID"
+```
+
+Följ [start och readiness](#start-och-readiness) med samma `RUN_ID` och
+fånga serverkonsolen i `console.log`. Kör båda kontrollerna före stopp.
+
+```bash
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-media-extended \
+  --run-id "$RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate-media-extended \
+  --run-id "$RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar stop-environment \
+  --run-id "$RUN_ID"
+```
+
+Båda mediekommandona rapporterar scenariots utfall. Exit 0 betyder `pass`,
+1 betyder `fail` och 2 betyder `inconclusive`. För 1.0.1 väntas **exit 0**
+för både körning och omvalidering. Upprepa med ett nytt `RUN_ID` och
+`--release 1.0.0` för den negativa kontrollen. Då väntas **exit 1** eftersom
+415 saknas. Kontrollera båda varianterna och
+återhämtningarna i `target/experiment-001/media-evidence/$RUN_ID.json`.
+Omvalideringen upprepar skanningen och beräknar rapporten från de lokala
+observationerna. Stopp tar bort den privata HTTP-observationen och
+canaryregistret. Endast sammanfattningen exporteras.
+
+## Fas 7 – extern spårningskontext
+
+Kör `E001-OBS-003` i en egen miljö med release och parametrar **1.0.0**.
+Följ [bygginstruktionerna](#build-och-tester) och använd samma JVM-flaggor.
+
+```bash
+export RUN_ID="phase7-trace-$(date +%s)"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar prepare-fixtures \
+  --run-id "$RUN_ID" --release 1.0.0 --parameters 1.0.0
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate \
+  --run-id "$RUN_ID"
+```
+
+Följ [start och readiness](#start-och-readiness) med samma `RUN_ID` och
+serverkonsolen i `console.log`. Kör sedan alla fyra varianterna och
+omvalidera före stopp.
+
+```bash
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-trace-extended \
+  --run-id "$RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate-trace-extended \
+  --run-id "$RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar stop-environment \
+  --run-id "$RUN_ID"
+```
+
+Båda spårningskommandona använder exit 0 för `pass`, 1 för `fail` och
+2 för `inconclusive`. Förväntat utfall är tre nya lokala spår och en
+bevarad föräldrarelation med borttagen extern `tracestate`. Varje variant
+följs av en vanlig läsning. Resultatet finns i
+`target/experiment-001/trace-evidence/$RUN_ID.json`. Omvalideringen kräver
+privata observationer och canaryregister som tas bort vid stopp.
+
+## Fas 7 – separata spår, auditposter och beslut
+
+`E001-OBS-004` behöver ett verkligt trace-id från en avslutad syntetisk
+körning. Bygg först och kör [OBS-003](#fas-7--extern-spårningskontext)
+inklusive omvalidering och stopp. Behåll dess `RUN_ID`, rapport och
+händelsefiler under `target/experiment-001/`. Ett nytt `clean` tar bort
+dessa. Skapa därefter en separat miljö med samma release och parametrar.
+
+```bash
+export SOURCE_RUN_ID="$RUN_ID"
+export RUN_ID="phase7-separation-$(date +%s)"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar prepare-fixtures \
+  --run-id "$RUN_ID" --release 1.0.0 --parameters 1.0.0
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate \
+  --run-id "$RUN_ID"
+```
+
+Följ [start och readiness](#start-och-readiness) för det nya `RUN_ID`.
+Kontrollera sedan båda varianterna med samma `SOURCE_RUN_ID` i båda kommandona.
+
+```bash
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-separation-extended \
+  --run-id "$RUN_ID" --source-run-id "$SOURCE_RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar validate-separation-extended \
+  --run-id "$RUN_ID" --source-run-id "$SOURCE_RUN_ID"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar stop-environment \
+  --run-id "$RUN_ID"
+```
+
+Varje variant ska ge HTTP 200, 200 och därefter 403 när producentens lokala
+policy ändras. Kontrollera sex separata auditposter och sex nya beslut i
+`target/experiment-001/separation-evidence/$RUN_ID.json`. Exit 0 betyder
+`pass`, 1 betyder `fail` och 2 betyder `inconclusive`. Omvalideringen
+kräver den nya körningens privata observationer fram till stopp. Vid saknad
+eller ändrad källdata behöver du en ny verifierbar OBS-003-körning.

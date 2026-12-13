@@ -14,6 +14,7 @@ import com.nimbusds.jose.jwk.ECKey;
 import se.skltpnext.experiment001.ExperimentConfig;
 import se.skltpnext.experiment001.authorization.CryptoMaterial;
 import se.skltpnext.experiment001.evidence.JsonSupport;
+import se.skltpnext.experiment001.release.ExperimentRelease;
 
 import java.io.IOException;
 import java.net.URI;
@@ -29,6 +30,7 @@ import java.util.Map;
 public final class MetadataStores {
     private static final String SCHEMA_ROOT = "experiment-001/schemas/";
     private final Path runtimeRoot;
+    private final ExperimentRelease release;
     private final Map<String, ECKey> metadataPublicKeys = new java.util.HashMap<>();
     private final String actor;
     private final se.skltpnext.experiment001.telemetry.TelemetryRecorder telemetry;
@@ -41,6 +43,7 @@ public final class MetadataStores {
     public MetadataStores(Path runtimeRoot, String actor,
                           se.skltpnext.experiment001.telemetry.TelemetryRecorder telemetry) {
         this.runtimeRoot = runtimeRoot;
+        release = ExperimentRelease.forRuntime(runtimeRoot);
         this.actor = actor;
         this.telemetry = telemetry;
         this.clock = new MutableExperimentClock(runtimeRoot);
@@ -66,7 +69,7 @@ public final class MetadataStores {
         entry.put("testContextId", ExperimentConfig.TEST_CONTEXT_ID);
         entry.put("producerOrganizationId", ExperimentConfig.ORGANIZATION_B);
         entry.put("apiProfileId", ExperimentConfig.API_PROFILE_ID);
-        entry.put("contractVersion", ExperimentConfig.CONTRACT_VERSION);
+        entry.put("contractVersion", ExperimentRelease.forRuntime(runtimeRoot).version());
         entry.put("endpointId", "PRODUCER-ENDPOINT-REV-1");
         entry.put("endpointRevision", 1);
         entry.put("endpointUri", producerEndpoint.toString());
@@ -151,7 +154,7 @@ public final class MetadataStores {
                     && ExperimentConfig.TEST_CONTEXT_ID.equals(entry.path("testContextId").asText())
                     && ExperimentConfig.ORGANIZATION_B.equals(entry.path("producerOrganizationId").asText())
                     && ExperimentConfig.API_PROFILE_ID.equals(entry.path("apiProfileId").asText())
-                    && ExperimentConfig.CONTRACT_VERSION.equals(entry.path("contractVersion").asText())
+                    && release.version().equals(entry.path("contractVersion").asText())
                     && "active".equals(service.path("status").asText())) matches.add(entry);
         }
         String reason = matches.isEmpty() ? "missing-endpoint" : matches.size() > 1 ? "ambiguous-endpoint" : "single-endpoint";
@@ -285,7 +288,8 @@ public final class MetadataStores {
             if (!ExperimentConfig.TEST_CONTEXT_ID.equals(payload.required("context").textValue()))
                 throw new MetadataFailure(family, "context");
             if (payload.required("revision").intValue() != revision) throw new MetadataFailure(family, "revision");
-            JsonSupport.validateResource(SCHEMA_ROOT + family + "-metadata-phase-3.schema.json", payload, "metadata");
+            String suffix = family.equals("service") && release == ExperimentRelease.MEDIA ? "-" + release.version() : "";
+            JsonSupport.validateResource(SCHEMA_ROOT + family + "-metadata-phase-3" + suffix + ".schema.json", payload, "metadata");
             String digest = JsonSupport.sha256(JsonSupport.compact(payload).getBytes(StandardCharsets.UTF_8));
             if (state != null) {
                 if (!changed && !digest.equals(state.required("digest").textValue())) throw new MetadataFailure(family, "revision-mutation");

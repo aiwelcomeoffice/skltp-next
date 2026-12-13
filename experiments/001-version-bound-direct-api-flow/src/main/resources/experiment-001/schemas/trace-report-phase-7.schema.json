@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:trace-report-phase-7:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId", "scenarioId", "sourceCommit", "dirty", "pomSha256", "releaseVersion", "releaseSha256",
+    "parameterSetId", "contractVersion", "contractSha256", "validator", "variants", "channels", "status"],
+  "properties": {
+    "runId": {"type": "string", "pattern": "^[a-zA-Z0-9._-]{1,64}$"},
+    "scenarioId": {"const": "E001-OBS-003"},
+    "sourceCommit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "dirty": {"type": "boolean"},
+    "pomSha256": {"$ref": "#/$defs/digest"},
+    "releaseVersion": {"const": "1.0.0"},
+    "releaseSha256": {"$ref": "#/$defs/digest"},
+    "parameterSetId": {"const": "E001-PARAMS-1.0.0"},
+    "contractVersion": {"const": "1.0.0"},
+    "contractSha256": {"$ref": "#/$defs/digest"},
+    "validator": {"const": "kappa-2.1.1"},
+    "variants": {
+      "type": "object",
+      "required": ["malformed", "all-zero", "oversized", "disallowed-tracestate"],
+      "maxProperties": 4,
+      "additionalProperties": {"$ref": "#/$defs/variant"}
+    },
+    "channels": {
+      "type": "object",
+      "minProperties": 9,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "hits"],
+        "properties": {
+          "sha256": {"$ref": "#/$defs/digest"},
+          "hits": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "status": {"$ref": "#/$defs/status"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"enum": ["pass", "fail", "inconclusive"]},
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "reason", "action", "parentMatches", "propagationSafe",
+        "authorizationResult", "httpStatus", "recoveryPassed", "dependencyMillis"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "reason": {"enum": ["malformed", "zero-trace-id", "oversized", "external-state-disallowed", "valid", "unknown"]},
+        "action": {"enum": ["restarted", "sanitized", "continued", "unrelated", "unknown"]},
+        "parentMatches": {"type": "boolean"},
+        "propagationSafe": {"type": "boolean"},
+        "authorizationResult": {"enum": ["allow", "deny", "unknown"]},
+        "httpStatus": {"type": "integer", "minimum": 0, "maximum": 599},
+        "recoveryPassed": {"type": "boolean"},
+        "dependencyMillis": {"type": "array", "maxItems": 3, "items": {"type": "integer", "minimum": 0}}
+      }
+    }
+  }
+}

@@ -1,8 +1,8 @@
 # Experiment 001 – Versionsbundet direkt M2M-API-flöde
 
 - **Status:** experimental
-- **Senast sakgranskad:** 2026-08-22; implementationsstatus uppdaterad 2026-09-10
-- **Implementation:** Fas 1 verifierad 2026-08-18, Fas 2 verifierad 2026-08-22, Fas 3 verifierad 2026-09-07 Fas 4 verifierad 2026-09-08 och Fas 5 verifierad 2026-09-08; Fas 6 core closeout verifierad 2026-09-10, core `styrkt`; Fas 7 inte påbörjad
+- **Senast sakgranskad:** 2026-08-22; implementationsstatus uppdaterad 2026-12-13
+- **Implementation:** Fas 1 verifierad 2026-08-18, Fas 2 verifierad 2026-08-22, Fas 3 verifierad 2026-09-07 Fas 4 verifierad 2026-09-08 och Fas 5 verifierad 2026-09-08; Fas 6 core closeout verifierad 2026-09-10, core `styrkt`; Fas 7 verifierad i separata lokala körningar enligt [projektets nuläge](../../PROJECT-STATE.md)
 - **Dokumenttyp:** produkt- och implementationsneutral experimentspecifikation
 - **Styrande underlag:** [Syntes 001](../architecture/001-research-synthesis-and-first-experiment-hypothesis.md)
 
@@ -799,5 +799,5 @@ Fas 6 core closeout är verifierad 2026-09-10. Experiment 001 är **`styrkt`
 inom core-scope** efter två rena oberoende körningar; se
 [Fas 6-rapporten](001-version-bound-direct-api-flow-phase-6-report.md) för
 full evidens, klassificering och begränsningar. Normativa kriterier ovan är
-oförändrade. Nästa enda föreslagna slice är Fas 7:s `E001-AUTHN-001`, avgränsad i
-[CURRENT-WORK.md](../../CURRENT-WORK.md). Extended är inte verifierat.
+oförändrade. För aktuellt nästa steg, se
+[CURRENT-WORK.md](../../CURRENT-WORK.md) och [verifierad evidens](../../PROJECT-STATE.md).

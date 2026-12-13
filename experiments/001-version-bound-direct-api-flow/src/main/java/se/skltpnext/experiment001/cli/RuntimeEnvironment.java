@@ -4,6 +4,7 @@ import se.skltpnext.experiment001.dependency.DoubleFault;
 import com.sun.net.httpserver.HttpsConfigurator;
 import com.sun.net.httpserver.HttpsServer;
 import se.skltpnext.experiment001.ExperimentConfig;
+import se.skltpnext.experiment001.release.ExperimentRelease;
 import se.skltpnext.experiment001.authorization.AuthorizationServerDouble;
 import se.skltpnext.experiment001.authorization.CryptoMaterial;
 import se.skltpnext.experiment001.authorization.TlsMaterial;
@@ -150,6 +151,7 @@ public final class RuntimeEnvironment {
                     "runId", runId,
                     "pid", ProcessHandle.current().pid(),
                     "status", "ready",
+                    "releaseVersion", ExperimentRelease.forRuntime(runtimeRoot).version(),
                     "authorizationServerEndpoint", tokenEndpoint.toString(),
                     "producerEndpoint", producerEndpoint.toString(),
                     "secondProducerEndpoint", secondEndpoint.toString(),

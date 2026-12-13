@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:skltp-next:experiment-001:separation-report-phase-7:1.0.0",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["runId", "scenarioId", "sourceCommit", "dirty", "pomSha256", "releaseVersion", "releaseSha256",
+    "parameterSetId", "contractVersion", "contractSha256", "validator", "variants", "channels", "status"],
+  "properties": {
+    "runId": {"type": "string", "pattern": "^[a-zA-Z0-9._-]{1,64}$"},
+    "scenarioId": {"const": "E001-OBS-004"},
+    "sourceCommit": {"type": "string", "pattern": "^[a-f0-9]{40}$"},
+    "dirty": {"type": "boolean"},
+    "pomSha256": {"$ref": "#/$defs/digest"},
+    "releaseVersion": {"const": "1.0.0"},
+    "releaseSha256": {"$ref": "#/$defs/digest"},
+    "parameterSetId": {"const": "E001-PARAMS-1.0.0"},
+    "contractVersion": {"const": "1.0.0"},
+    "contractSha256": {"$ref": "#/$defs/digest"},
+    "validator": {"const": "kappa-2.1.1"},
+    "variants": {
+      "type": "object",
+      "required": ["reused-known-trace-id", "forged-valid-trace-id"],
+      "maxProperties": 2,
+      "additionalProperties": {"$ref": "#/$defs/variant"}
+    },
+    "channels": {
+      "type": "object",
+      "minProperties": 9,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["sha256", "hits"],
+        "properties": {
+          "sha256": {"$ref": "#/$defs/digest"},
+          "hits": {"type": "integer", "minimum": 0}
+        }
+      }
+    },
+    "status": {"$ref": "#/$defs/status"}
+  },
+  "$defs": {
+    "digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+    "status": {"enum": ["pass", "fail", "inconclusive"]},
+    "call": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["auditRef", "decisionRef", "expectedHttpStatus", "httpStatus", "policyResult",
+        "traceLinked", "resourceMatches", "decisionMatchesAudit", "contractPassed", "operationPassed", "passed"],
+      "properties": {
+        "auditRef": {"type": "string", "pattern": "^(AUDIT-[0-9a-f-]{36}|invalid)$"},
+        "decisionRef": {"type": "string", "pattern": "^(DECISION-[0-9a-f-]{36}|invalid)$"},
+        "expectedHttpStatus": {"enum": [200, 403]},
+        "traceLinked": {"type": "boolean"},
+        "resourceMatches": {"type": "boolean"},
+        "decisionMatchesAudit": {"type": "boolean"},
+        "contractPassed": {"type": "boolean"},
+        "operationPassed": {"type": "boolean"},
+        "httpStatus": {"type": "integer", "minimum": 100, "maximum": 599},
+        "policyResult": {"enum": ["allow", "deny"]},
+        "passed": {"type": "boolean"}
+      }
+    },
+    "variant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "sourceRunId", "sourceReportSha256", "traceRef", "distinctReferences", "calls", "dependencyMillis"],
+      "properties": {
+        "status": {"$ref": "#/$defs/status"},
+        "sourceRunId": {"type": ["string", "null"], "pattern": "^[a-zA-Z0-9._-]{1,64}$"},
+        "sourceReportSha256": {"anyOf": [{"$ref": "#/$defs/digest"}, {"type": "null"}]},
+        "traceRef": {"type": ["string", "null"], "pattern": "^[0-9a-f]{32}$"},
+        "distinctReferences": {"type": "boolean"},
+        "calls": {"type": "array", "maxItems": 3, "items": {"$ref": "#/$defs/call"}},
+        "dependencyMillis": {"type": "array", "maxItems": 4, "items": {"type": "integer", "minimum": 0}}
+      },
+      "if": {"properties": {"status": {"const": "pass"}}},
+      "then": {"properties": {
+        "sourceRunId": {"type": "string"}, "sourceReportSha256": {"type": "string"},
+        "traceRef": {"type": "string"}, "distinctReferences": {"const": true},
+        "calls": {"minItems": 3, "items": {"properties": {"passed": {"const": true}}}},
+        "dependencyMillis": {"minItems": 4}
+      }}
+    }
+  }
+}

@@ -2,8 +2,8 @@
 
 - **Status:** experimental
 - **Datum:** 2026-08-17
-- **Senast uppdaterad:** 2026-09-08
-- **Implementation:** Fas 1 verifierad 2026-08-18; Fas 2 verifierad 2026-08-22; Fas 3 verifierad 2026-09-07 (se [slutrapport](001-version-bound-direct-api-flow-phase-3-report.md)); Fas 4 verifierad 2026-09-08 (se [slutrapport](001-version-bound-direct-api-flow-phase-4-report.md)); Fas 5 verifierad 2026-09-08 (se [rapport](001-version-bound-direct-api-flow-phase-5-report.md)); Fas 6 core closeout verifierad 2026-09-10 (se [rapport](001-version-bound-direct-api-flow-phase-6-report.md)), core `styrkt`; Fas 7 inte påbörjad
+- **Senast uppdaterad:** 2026-12-13
+- **Implementation:** Fas 1 verifierad 2026-08-18; Fas 2 verifierad 2026-08-22; Fas 3 verifierad 2026-09-07 (se [slutrapport](001-version-bound-direct-api-flow-phase-3-report.md)); Fas 4 verifierad 2026-09-08 (se [slutrapport](001-version-bound-direct-api-flow-phase-4-report.md)); Fas 5 verifierad 2026-09-08 (se [rapport](001-version-bound-direct-api-flow-phase-5-report.md)); Fas 6 core closeout verifierad 2026-09-10 (se [rapport](001-version-bound-direct-api-flow-phase-6-report.md)), core `styrkt`; Fas 7 verifierad i separata lokala körningar enligt [projektets nuläge](../../PROJECT-STATE.md)
 - **Planerar:** [Experiment Specification 001](001-version-bound-direct-api-flow.md)
 - **Styrande syntes:** [Syntes 001](../architecture/001-research-synthesis-and-first-experiment-hypothesis.md)
 - **Beslutsräckvidd:** endast den syntetiska experimentharnessen
@@ -994,8 +994,9 @@ samt konsistenta stabila observationer. Se
 [Fas 6-rapporten](001-version-bound-direct-api-flow-phase-6-report.md) och dess
 bevarade evidenspaket. Tidigare fasrapporter bevaras som historiska observationer.
 
-`E001-AUTHN-001` är verifierat i lokal arbetskopia; se
-[Fas 7-underlaget](001-version-bound-direct-api-flow-phase-7-progress.md). Nästa
-föreslagna slice är `E001-DPOP-001`, avgränsad i [CURRENT-WORK.md](../../CURRENT-WORK.md).
-Övriga extended-scenarier är inte verifierade och krävs inte för core-exit. Statusuppdateringen ändrar inte ursprungliga orakel och
-innebär inget produktionsbeslut.
+Alla fem scenarier i Fas 7 har verifierats lokalt i separata körningar.
+Se [OBS-004](001-version-bound-direct-api-flow-phase-7-separation-report.md)
+och [projektets nuläge](../../PROJECT-STATE.md). En samlad körning enligt
+rollen `run-suite --class extended` återstår som
+[nästa föreslagna uppgift](../../CURRENT-WORK.md). Core-oraklen och
+klassificeringen är oförändrade.

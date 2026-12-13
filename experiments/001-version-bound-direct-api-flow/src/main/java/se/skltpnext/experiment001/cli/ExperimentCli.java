@@ -1,12 +1,16 @@
 package se.skltpnext.experiment001.cli;
 
 import se.skltpnext.experiment001.ExperimentConfig;
+import se.skltpnext.experiment001.release.ExperimentRelease;
 import se.skltpnext.experiment001.authorization.CryptoMaterial;
 import se.skltpnext.experiment001.authorization.TlsMaterial;
 import se.skltpnext.experiment001.contract.ConformanceGates;
 import se.skltpnext.experiment001.contract.ContractValidators;
 import se.skltpnext.experiment001.evidence.EvidenceCollector;
 import se.skltpnext.experiment001.evidence.JsonSupport;
+import se.skltpnext.experiment001.evidence.ExtendedReadEvidence;
+import se.skltpnext.experiment001.scenario.ExtendedReadStimulus;
+import se.skltpnext.experiment001.scenario.TraceSeparationStimulus;
 import se.skltpnext.experiment001.release.ReleaseValidator;
 import se.skltpnext.experiment001.scenario.ScenarioEngine;
 
@@ -48,6 +52,14 @@ public final class ExperimentCli {
         }
         String command = args[0];
         Map<String, String> options = options(Arrays.copyOfRange(args, 1, args.length));
+        if (java.util.Set.of("reset-test-state", "run-scenario", "run-suite", "run-authn-extended",
+                "validate-authn-extended", "run-dpop-extended", "validate-dpop-extended",
+                "run-trace-extended", "validate-trace-extended", "run-separation-extended", "validate-separation-extended",
+                "collect-evidence", "validate-evidence").contains(command)) {
+            String run = required(options, "run-id");
+            if (ExperimentRelease.prepared(ExperimentConfig.runtimeRoot(run), run) != ExperimentRelease.CORE)
+                throw new IllegalArgumentException("Only media scenarios are implemented for the new release");
+        }
         return switch (command) {
             case "verify-prerequisites" -> verifyPrerequisites();
             case "prepare-fixtures" -> prepareFixtures(options);
@@ -61,6 +73,8 @@ public final class ExperimentCli {
             case "validate-authn-extended" -> validateAuthnExtended(options);
             case "run-dpop-extended" -> runDpopExtended(options);
             case "validate-dpop-extended" -> validateDpopExtended(options);
+            case "run-media-extended", "validate-media-extended", "run-trace-extended", "validate-trace-extended",
+                    "run-separation-extended", "validate-separation-extended" -> extendedRead(options, command);
             case "collect-evidence" -> collectEvidence(options);
             case "validate-evidence" -> validateEvidence(options);
             case "stop-environment" -> stopEnvironment(options);
@@ -115,7 +129,7 @@ public final class ExperimentCli {
         }
         String status = authnAggregate(outcomes);
         System.out.println("authn-extended: " + status);
-        return authnExit(status);
+        return extendedExit(status);
     }
 
     private static int validateAuthnExtended(Map<String, String> options) {
@@ -141,7 +155,7 @@ public final class ExperimentCli {
         }
         String status = authnAggregate(outcomes);
         System.out.println("authn-extended-validation: " + status);
-        return authnExit(status);
+        return extendedExit(status);
     }
 
     /** Extended DPoP evidence is separate from the established core evidence directory. */
@@ -196,7 +210,7 @@ public final class ExperimentCli {
         }
         String status = authnAggregate(outcomes);
         System.out.println("dpop-extended: " + status);
-        return authnExit(status);
+        return extendedExit(status);
     }
 
     @FunctionalInterface
@@ -227,14 +241,57 @@ public final class ExperimentCli {
         }
         String status = authnAggregate(outcomes);
         System.out.println("dpop-extended-validation: " + status);
-        return authnExit(status);
+        return extendedExit(status);
+    }
+
+    private static int extendedRead(Map<String, String> options, String command) {
+        boolean execute = command.startsWith("run-");
+        String run = required(options, "run-id");
+        Path root = ExperimentConfig.runtimeRoot(run);
+        var evidence = switch (command) {
+            case "run-separation-extended", "validate-separation-extended" ->
+                    ExtendedReadEvidence.separation(root, run, required(options, "source-run-id"));
+            case "run-trace-extended", "validate-trace-extended" -> ExtendedReadEvidence.trace(root, run);
+            default -> ExtendedReadEvidence.media(root, run);
+        };
+        Path file = ExperimentConfig.moduleRoot().resolve("target/experiment-001")
+                .resolve(evidence.name() + "-evidence").resolve(run + ".json");
+        if (execute) {
+            var engine = new ScenarioEngine(root, run);
+            if (!engine.ready() || Files.exists(file) || Files.exists(evidence.observations()))
+                throw new IllegalStateException("Fresh extended read run required");
+            java.util.function.Consumer<String> stimulus = evidence.name().equals("separation")
+                    ? new TraceSeparationStimulus(root, run, required(options, "source-run-id"))::runVariant
+                    : new ExtendedReadStimulus(root, run, evidence.scenario())::runVariant;
+            for (String variant : evidence.variantIds()) {
+                try {
+                    stimulus.accept(variant);
+                } catch (RuntimeException failure) {
+                    System.out.println(evidence.scenario() + "/" + variant + ": execution incomplete");
+                    engine.reset();
+                }
+            }
+            try {
+                evidence.capture(file);
+            } catch (Exception incomplete) {
+                System.out.println(evidence.name() + "-extended: inconclusive");
+                return 2;
+            }
+        }
+        var report = evidence.validate(file);
+        if (report != null) report.variants().forEach((variant, result) ->
+                System.out.println(report.scenarioId() + "/" + variant + ": " + result.status()
+                        + " " + result.details()));
+        String status = report == null ? "inconclusive" : report.status();
+        System.out.println(evidence.name() + (execute ? "-extended: " : "-extended-validation: ") + status);
+        return extendedExit(status);
     }
 
     private static String authnAggregate(List<String> outcomes) {
         if (outcomes.contains("fail")) return "fail";
         return outcomes.stream().allMatch("pass"::equals) ? "pass" : "inconclusive";
     }
-    private static int authnExit(String status) {
+    private static int extendedExit(String status) {
         return "pass".equals(status) ? 0 : "fail".equals(status) ? 1 : 2;
     }
 
@@ -262,7 +319,8 @@ public final class ExperimentCli {
     }
 
     private static int prepareFixtures(Map<String, String> options) {
-        require(options, "release", "1.0.0");
+        var release = ExperimentRelease.select(required(options, "release"));
+        new ReleaseValidator().validate(release);
         require(options, "parameters", "1.0.0");
         String runId = required(options, "run-id");
         Path runtime = ExperimentConfig.runtimeRoot(runId);
@@ -277,12 +335,11 @@ public final class ExperimentCli {
                 throw new IllegalStateException("Cannot reset generated runtime state", e);
             }
         }
-        new ReleaseValidator().validate();
         CryptoMaterial material = CryptoMaterial.generate(runtime);
         TlsMaterial.generate(runtime);
         JsonSupport.writeJson(runtime.resolve("runtime-fixture.json"), Map.of(
                 "runId", runId,
-                "releaseVersion", "1.0.0",
+                "releaseVersion", release.version(),
                 "parameterVersion", "1.0.0",
                 "status", "prepared",
                 "privateState", "target-only",
@@ -297,16 +354,17 @@ public final class ExperimentCli {
         if (!Files.isDirectory(runtime.resolve("private"))) {
             throw new IllegalStateException("Fixtures are not prepared");
         }
-        new ReleaseValidator().validate();
-        System.out.println("release-validation: pass");
+        var release = ExperimentRelease.prepared(runtime, runId);
+        new ReleaseValidator().validate(release);
+        System.out.println("release-validation: pass " + release.version());
         try {
-            new ContractValidators().validateStructure();
+            new ContractValidators(release).validateStructure();
         } catch (IllegalArgumentException e) {
             System.out.println("contract-structure: inconclusive (" + safeDiagnostic(e.getMessage()) + ")");
             return 2;
         }
         System.out.println("contract-structure: pass");
-        ConformanceGates.GateReport gates = new ConformanceGates().run();
+        ConformanceGates.GateReport gates = new ConformanceGates().run(release);
         JsonSupport.writeJson(runtime.resolve("validation/tool-gates.json"), gates);
         System.out.println("tool-gates: " + gates.status());
         return gates.passed() ? 0 : 2;
@@ -318,6 +376,7 @@ public final class ExperimentCli {
         if (!Files.isDirectory(runtime.resolve("private"))) {
             throw new IllegalStateException("Fixtures are not prepared");
         }
+        new ReleaseValidator().validate(ExperimentRelease.prepared(runtime, runId));
         System.out.println("environment: starting");
         new RuntimeEnvironment(runtime, runId).serve();
         return 0;

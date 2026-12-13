@@ -18,6 +18,7 @@ import se.skltpnext.experiment001.authorization.TlsMaterial;
 import se.skltpnext.experiment001.contract.ContractValidators;
 import se.skltpnext.experiment001.evidence.CanaryRegistry;
 import se.skltpnext.experiment001.evidence.JsonSupport;
+import se.skltpnext.experiment001.release.ExperimentRelease;
 import se.skltpnext.experiment001.metadata.MetadataStores;
 import se.skltpnext.experiment001.telemetry.TelemetryRecorder;
 
@@ -42,12 +43,14 @@ public final class Consumer {
             "00-11111111111111111111111111111111-2222222222222222-01";
     private final Path runtimeRoot;
     private final String runId;
+    private final String traceparent;
     private final CryptoMaterial material;
     private final HttpClient httpClient;
     private final boolean observeFaults;
-    public enum ObservationStimulus { NONE, BAD_ASSERTION_SIGNATURE, BAD_RESOURCE_SIGNATURE }
+    public enum ObservationStimulus { NONE, BAD_ASSERTION_SIGNATURE, BAD_RESOURCE_SIGNATURE, WRONG_CONTENT_TYPE,
+        UNACCEPTABLE_ACCEPT, MALFORMED_PARENT, ZERO_TRACE_ID, OVERSIZED_PARENT, EXTERNAL_STATE }
     private final ObservationStimulus observationStimulus;
-    private final ContractValidators contracts = new ContractValidators();
+    private final ContractValidators contracts;
 
     public Consumer(Path runtimeRoot, String runId) { this(runtimeRoot, runId, false); }
 
@@ -56,10 +59,22 @@ public final class Consumer {
     }
 
     public Consumer(Path runtimeRoot, String runId, boolean observeFaults, ObservationStimulus stimulus) {
+        this(runtimeRoot, runId, observeFaults, stimulus, EXTERNAL_TRACEPARENT);
+    }
+
+    public static Consumer withExternalTrace(Path root, String run, String traceId) {
+        if (!io.opentelemetry.api.trace.TraceId.isValid(traceId)) throw new IllegalArgumentException("Invalid fixture id");
+        return new Consumer(root, run, false, ObservationStimulus.NONE, "00-" + traceId + "-2222222222222222-01");
+    }
+
+    private Consumer(Path runtimeRoot, String runId, boolean observeFaults, ObservationStimulus stimulus,
+                     String traceparent) {
         ExperimentConfig.requireNoRetryConfiguration();
+        this.traceparent = traceparent;
         this.observationStimulus = stimulus;
         this.observeFaults = observeFaults;
         this.runtimeRoot = runtimeRoot;
+        contracts = new ContractValidators(ExperimentRelease.forRuntime(runtimeRoot));
         this.runId = runId;
         material = CryptoMaterial.load(runtimeRoot);
         httpClient = HttpClient.newBuilder()
@@ -90,7 +105,7 @@ public final class Consumer {
             new CanaryRegistry(runtimeRoot.resolve("private"))
                     .register("dpop_proof", resourceProof.serialize());
 
-            Span span = telemetry.startConsumerSpan(EXTERNAL_TRACEPARENT);
+            Span span = telemetry.startConsumerSpan(traceparent);
             Map<String, String> traceHeaders = new LinkedHashMap<>();
             try (var _ = span.makeCurrent()) {
                 telemetry.inject(io.opentelemetry.context.Context.current(), traceHeaders);
@@ -167,16 +182,20 @@ public final class Consumer {
             URI resourceUri = dispatchInvalidRequest
                     ? discovery.producerEndpoint().resolve(JsonSupport.readResource("experiment-001/scenarios/contract-faults-phase-4-1.0.0.json").required("invalidRecordPath").asText())
                     : ExperimentConfig.resourceUri(discovery.producerEndpoint());
-            var consumerRequest = contracts.observeRequest("consumer", resourceUri, "application/json");
+            String accept = observationStimulus == ObservationStimulus.UNACCEPTABLE_ACCEPT
+                    ? "text/plain" : "application/json";
+            String requestType = observationStimulus == ObservationStimulus.WRONG_CONTENT_TYPE ? "text/plain" : null;
+            var consumerRequest = contracts.observeRequest("consumer", resourceUri, accept, requestType);
             telemetry.contract(consumerRequest.role(), consumerRequest.phase(), consumerRequest.result());
 
             HttpRequest.Builder requestBuilder = HttpRequest.newBuilder(resourceUri)
                     .timeout(Duration.ofMillis(300))
                     .GET()
-                    .header("Accept", "application/json")
+                    .header("Accept", accept)
                     .header("X-Experiment-Scenario", scenarioId)
                     .header("X-Experiment-Variant", variantId)
                     .header("X-Experiment-Actor", actorContext);
+            if (requestType != null) requestBuilder.header("Content-Type", requestType);
             if (accessToken != null) {
                 requestBuilder.header("Authorization", authorizationScheme + " " + accessToken);
             }
@@ -193,16 +212,38 @@ public final class Consumer {
                 requestBuilder.header("DPoP", proof);
             }
 
-            Span span = telemetry.startConsumerSpan(EXTERNAL_TRACEPARENT);
+            Span span = telemetry.startConsumerSpan(traceparent);
             Map<String, String> traceHeaders = new LinkedHashMap<>();
             try (var _ = span.makeCurrent()) {
                 telemetry.inject(io.opentelemetry.context.Context.current(), traceHeaders);
+                applyTraceStimulus(traceHeaders);
                 traceHeaders.forEach(requestBuilder::header);
                 long producerStart = System.nanoTime();
                 HttpResponse<String> response = sendObserved(requestBuilder.build(), scenarioId, variantId, "producer");
                 telemetry.dependency("producer", response.statusCode() < 400 ? "success" : "error",
                         Duration.ofNanos(System.nanoTime() - producerStart).toMillis());
 
+                if ("E001-OBS-004".equals(scenarioId)) {
+                    // Keep the synthetic input and the resource comparison, never the body or headers.
+                    String expectedId = "synthetic-record-001";
+                    boolean matches = response.request().uri().getPath().equals("/synthetic-records/" + expectedId)
+                            && (response.statusCode() != 200 || expectedId.equals(
+                                    JsonSupport.MAPPER.readTree(response.body()).path("recordId").textValue()));
+                    JsonSupport.appendJsonLine(runtimeRoot.resolve("private/separation.jsonl"), Map.of(
+                            "runId", runId, "scenarioId", scenarioId, "variantId", variantId,
+                            "externalId", traceparent.substring(3, 35), "resourceMatches", matches,
+                            "httpStatus", response.statusCode(), "spanId", span.getSpanContext().getSpanId()));
+                }
+                if ("E001-CON-003".equals(scenarioId)) {
+                    // Only the two representation headers and the error response are needed for revalidation.
+                    var sent = response.request();
+                    JsonSupport.appendJsonLine(runtimeRoot.resolve("private/media.jsonl"), Map.of(
+                            "runId", runId, "scenarioId", scenarioId, "variantId", variantId,
+                            "method", sent.method(), "accept", sent.headers().allValues("Accept"),
+                            "contentType", sent.headers().allValues("Content-Type"),
+                            "status", response.statusCode(), "responseType", response.headers().allValues("Content-Type"),
+                            "problem", response.statusCode() >= 400 ? response.body() : ""));
+                }
                 String contentType = response.headers().firstValue("Content-Type").orElse("");
                 var validation = contracts.observeResponse("consumer", response.statusCode(), contentType, response.body());
                 telemetry.contract(validation.role(), validation.phase(), validation.result());
@@ -412,6 +453,25 @@ public final class Consumer {
             Instant obtainedAt,
             int expiresInSeconds,
             String requestedScope) {
+    }
+
+    private void applyTraceStimulus(Map<String, String> headers) {
+        String parent = headers.get("traceparent");
+        switch (observationStimulus) {
+            case MALFORMED_PARENT -> headers.put("traceparent", parent.substring(0, 51) + "z-01");
+            case ZERO_TRACE_ID -> headers.put("traceparent", "00-" + "0".repeat(32) + parent.substring(35));
+            case OVERSIZED_PARENT -> headers.put("traceparent", parent + "a".repeat(201));
+            case EXTERNAL_STATE -> {
+                String spanId = parent.substring(36, 52);
+                String first = "E001-TRACE-A-" + spanId;
+                String second = "E001-TRACE-B-" + spanId;
+                var registry = new CanaryRegistry(runtimeRoot.resolve("private"));
+                registry.register("sensitive_claim", first);
+                registry.register("sensitive_claim", second);
+                headers.put("tracestate", "first=" + first + ",second=" + second);
+            }
+            default -> { }
+        }
     }
 
     public record ResourceResponse(
