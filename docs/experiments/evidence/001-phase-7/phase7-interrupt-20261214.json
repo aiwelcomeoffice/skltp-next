@@ -1,0 +1,44 @@
+{
+  "suiteId" : "phase7-interrupt-20261214",
+  "sourceCommit" : "ead7c4aa26c9d33110eaace730653cddeb6f9f44",
+  "dirty" : true,
+  "parameterSetId" : "E001-PARAMS-1.0.0",
+  "scenarios" : [ {
+    "runId" : "phase7-interrupt-20261214-authn",
+    "scenarioId" : "E001-AUTHN-001",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "bad-signature" : "pass",
+      "disallowed-algorithm" : "pass",
+      "expired" : "pass",
+      "missing-jti" : "pass",
+      "not-yet-valid" : "pass",
+      "replayed-jti" : "pass",
+      "wrong-audience" : "pass",
+      "wrong-iss" : "pass",
+      "wrong-sub" : "pass"
+    },
+    "channels" : 198,
+    "hits" : 0,
+    "evidenceSha256" : "1e5fc7b828051f8f68fb395c25fc4364e853d76f3d2ff0566355f473b803141b",
+    "privateRemoved" : true,
+    "status" : "pass"
+  }, {
+    "runId" : "phase7-interrupt-20261214-dpop",
+    "scenarioId" : "E001-DPOP-001",
+    "releaseVersion" : "1.0.0",
+    "runExit" : -1,
+    "validationExit" : -1,
+    "variants" : { },
+    "channels" : 0,
+    "hits" : 0,
+    "evidenceSha256" : null,
+    "privateRemoved" : true,
+    "status" : "inconclusive"
+  } ],
+  "negativeControl" : null,
+  "passedVariants" : 9,
+  "status" : "inconclusive"
+}

@@ -1,4 +1,4 @@
-# Experiment 001 – verifierad core och Fas 6 closeout
+# Experiment 001 – verifierad core och Fas 7
 
 Status: `experimental`. Fas 1–5 är implementerade och verifierade inom den lokala modellen.
 [Fas 5-rapporten](../../docs/experiments/001-version-bound-direct-api-flow-phase-5-report.md)
@@ -11,10 +11,12 @@ Historiken finns i [Fas 1](../../docs/experiments/001-version-bound-direct-api-f
 [Fas 3b1](../../docs/experiments/001-version-bound-direct-api-flow-phase-3b1-report.md)
 och [hela Fas 3](../../docs/experiments/001-version-bound-direct-api-flow-phase-3-report.md).
 
-Modulen är en syntetisk lokal experimentharness med 66 kombinationer:
+Den syntetiska lokala harnessen har 66 core-kombinationer och 35 extended-varianter. Core omfattar
 4 i Fas 1, 16 i Fas 2, 35 i Fas 3, 9 i Fas 4 och 2 i Fas 5.
 Experiment 001 är **`styrkt` inom core-scope** efter två rena oberoende körningar.
 Se [Fas 6-rapporten](../../docs/experiments/001-version-bound-direct-api-flow-phase-6-report.md).
+[Fas 7-rapporten](../../docs/experiments/001-version-bound-direct-api-flow-phase-7-report.md) visar 35/35 godkända
+varianter i [en samlad körning](#kör-hela-fas-7).
 Fas 7:s `E001-AUTHN-001` och `E001-DPOP-001` är verifierade i lokal
 arbetskopia. För `E001-CON-003` innehåller kontrakt 1.0.1 både 406 och 415.
 Kontrakt 1.0.0 saknar 415 och används som negativ kontroll.
@@ -95,8 +97,8 @@ Det kanoniska bygg- och testkommandot är:
 ```
 
 Det kör Enforcer, enhets-, tool-conformance-, kontrakts-, HTTPS-trust- och
-Fas 1–5-integrationstester och skapar `target/experiment-001-cli.jar`.
-Fas 5-integrationstestet kör alla 66 implementerade kombinationer och validerar ett
+integrationstester för core och Fas 7 och skapar `target/experiment-001-cli.jar`.
+Fas 5-integrationstestet kör alla 66 core-kombinationer och validerar ett
 komplett evidenspaket.
 
 Verifiera därefter runtime, plattform, wrapperkonfiguration, källträd och
@@ -105,6 +107,52 @@ loopback:
 ```bash
 "$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar verify-prerequisites
 ```
+
+## Experiment 002 – isolerat AS-avbrott
+
+De fyra avbrottstesterna använder samma Maven-modul, JDK och syntetiska
+1.0.0-profil. De ingår i `verify` och kan köras separat. Ange `JAVA_HOME`
+enligt förkraven och kör från modulkatalogen.
+
+```bash
+./mvnw -B -ntp -Dtest=AsOutageTest test
+```
+
+Varje test startar och stoppar egna HTTPS-processer över loopback.
+Konsumenten körs i testets JVM. Ingen förberedd CLI-miljö behövs.
+AS stoppas medan producenten kör vidare. Ett nytt tokenanrop ska ge
+transportfel. Med ett redan utfärdat token ska läsningen fortfarande
+lyckas under avbrottet.
+
+- [E002-AS-001](../../docs/experiments/002-as-outage.md) ändrar lokal policy
+  och startar sedan om AS på samma port. Läsningarna ger 200, 200, 403 och
+  200. Kör enbart detta med
+  `./mvnw -B -ntp -Dtest=AsOutageTest#producerDecidesWhileIssuerIsStopped test`.
+- [E002-AS-002](../../docs/experiments/002-as-revocation.md) aktiverar
+  en ny signerad IAM-revision hos producenten medan AS förblir stoppad.
+  Läsningarna ger 200, 200 och 401. Det sista avslaget måste bero på
+  `signing-key-revoked`. Kör enbart detta med
+  `./mvnw -B -ntp -Dtest=AsOutageTest#revokedKeyWhileIssuerIsStopped test`.
+- [E002-AS-003](../../docs/experiments/002-as-iam-cache.md) gör även
+  IAM-källan otillgänglig. Producenten ska tillåta läsning vid 30 000 ms
+  från signerad `issuedAt` och neka med `metadata.iam/deny/stale` vid
+  30 001 ms. Testet flyttar fram metadataklockan lokalt. Kör enbart detta med
+  `./mvnw -B -ntp -Dtest=AsOutageTest#iamCacheWhileIssuerIsStopped test`.
+- [E002-AS-004](../../docs/experiments/002-as-error-comparison.md) jämför
+  DPoP-anrop med felaktig tokensignatur, för gammal IAM-metadata och
+  återkallad signeringsnyckel. `status: pass` gäller själva mätningen.
+  Läs `comparison` för utmaningar, interna orsaker och audittäckning.
+  Kör enbart jämförelsen med följande kommando.
+
+```bash
+./mvnw -B -ntp -Dtest=AsOutageTest#compareDpopErrorsWhileIssuerIsStopped test
+```
+
+Vid godkänd kontroll skriver testet sökvägen till
+`target/experiment-002/outage-<uuid>.json`. Granska Maven-resultatet för
+den aktuella körningen. Tidigare godkända filer kan ligga kvar vid fel.
+JUnit städar den tillfälliga katalogen med privata fixtures, register och
+råa observationer. `clean` tar också bort de genererade rapporterna i `target/`.
 
 ## Förbered och validera fixtures
 
@@ -319,7 +367,49 @@ manifestposter. Den privata canaryskanningen kan inte upprepas offline efter
 cleanup; dess fulla validering före stop är registrerad per körning. Ett nytt
 end-to-end-bevis kräver därför nya rena körningar enligt ovan.
 
-## Pågående Fas 7: klientassertionsvarianter
+## Kör hela Fas 7
+
+Bygg med [Maven Wrapper](#build-och-tester) och ange JDK och
+`EXP001_JAVA_FLAGS` enligt [förkraven](#prerequisites). Kör i modulkatalogen.
+Välj ett nytt svit-id på högst 53 tecken så att även `-separation` ryms.
+
+```bash
+export SUITE_ID="phase7-extended-$(date +%s)"
+"$EXP001_JAVA_HOME/bin/java" "${EXP001_JAVA_FLAGS[@]}" -jar target/experiment-001-cli.jar run-suite \
+  --class extended --run-id "$SUITE_ID"
+```
+
+Kommandot förbereder och validerar egna fixtures, startar en ny serverprocess,
+kontrollerar readiness och kör respektive scenario med separat omvalidering
+före stopp. Det behövs ingen förstartad miljö. Parametrarna är 1.0.0.
+Suffixen i tabellen läggs till svit-id:t.
+
+| Suffix | Scenario | Release | Förväntat utfall |
+|---|---|---|---|
+| `-authn` | E001-AUTHN-001 | 1.0.0 | 9 pass |
+| `-dpop` | E001-DPOP-001 | 1.0.0 | 18 pass |
+| `-media` | E001-CON-003 | 1.0.1 | 2 pass |
+| `-trace` | E001-OBS-003 | 1.0.0 | 4 pass |
+| `-separation` | E001-OBS-004 | 1.0.0 | 2 pass med föregående avslutade körning som källa |
+| `-control` | Separat E001-CON-003 | 1.0.0 | 415 odokumenterad, 406 godkänd, båda återhämtningar godkända |
+
+Läs `target/experiment-001/extended-evidence/$SUITE_ID/report.json`.
+Rapporten uppdateras efter varje stopp. Underlagen ligger i respektive
+scenarios evidenskatalog enligt nedan. Den sista mediekontrollens två
+`fail`-rader för 415 avser körning och omvalidering av samma förväntade fel.
+Svitens exit 0 kräver alla 35 pass och `negativeControl.status` lika med
+`expected-failure`. Exit 1 anger fel, 2 otillräckligt underlag, 64 felaktiga
+argument och 70 körfel, exempelvis ett återanvänt id. Ett delstegs `-1` betyder
+att kommandot saknar avslutskod.
+
+Vid SIGTERM till köraren kan ett påbörjat scenario slutföras och omvalideras
+före stopp. Senaste delrapporten bevaras. Kontrollera `privateRemoved`
+och om någon påbörjad miljö saknar slutrapport. Efter ett hårt avbrott
+kan du behöva [stoppa miljön](#säker-stop-och-cleanup) med dess eget
+`RUN_ID` inklusive suffix. Använd nytt svit-id vid omkörning. Kör aldrig
+`clean` medan sviten pågår eller innan önskad evidens har sparats.
+
+## Fas 7: klientassertionsvarianter
 
 Status: `experimental`, verifierad i lokal arbetskopia. Kommandona nedan kör endast de nio
 redan specificerade `E001-AUTHN-001`-varianterna och lämnar core-svitens

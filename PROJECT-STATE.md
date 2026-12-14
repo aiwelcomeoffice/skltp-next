@@ -1,6 +1,6 @@
 # SKLTP Next – operativ state
 
-Uppdaterad: 2026-12-13. Experimentstatus: `experimental`.
+Uppdaterad: 2026-12-14. Experimentstatus: `experimental`.
 Kort ingång till kanoniskt underlag; rapporterna bevarar detaljer och historik.
 
 ## Mål och kunskapsstatus
@@ -30,7 +30,7 @@ inte **långlivade arkitekturbeslut**; sådana dokumenteras i accepterade ADR:er
 | 4 | `verified` | 9 nya kombinationer: kontraktsavvikelser och token-/producentfel. Ett observerat applikationsförsök per testad slow-/503-variant; sena svar ändrar inte finaliserat resultat; positivt flöde efter varje negativ variant. [Slutrapport](docs/experiments/001-version-bound-direct-api-flow-phase-4-report.md). |
 | 5 | `verified` | 2 nya kombinationer, nio självständiga stimuli och 171 kanalobservationer: läckagekontroll samt fyra separata beslutskategorier, audit-/tracereferenser och oberoende evidensvalidering. [Rapport](docs/experiments/001-version-bound-direct-api-flow-phase-5-report.md). |
 | 6 | `verified` | Två rena oberoende körningar på `647d5c0`: 66/66 pass och 53 gröna tester vardera, 171 OBS-kanalobservationer och 0 canaryträffar per körning. 239 jämförda filer utan stabila skillnader. **Core `styrkt`, closeout avslutad.** [Rapport](docs/experiments/001-version-bound-direct-api-flow-phase-6-report.md). |
-| 7 | `verified` lokalt | Fem scenarier verifierade i separata körningar. [AUTHN](docs/experiments/001-version-bound-direct-api-flow-phase-7-progress.md) 9/9, [DPoP](docs/experiments/001-version-bound-direct-api-flow-phase-7-dpop-report.md) 18/18, [CON-003](docs/experiments/001-version-bound-direct-api-flow-phase-7-media-report.md) 2/2 i 1.0.1, [OBS-003](docs/experiments/001-version-bound-direct-api-flow-phase-7-trace-report.md) 4/4 och [OBS-004](docs/experiments/001-version-bound-direct-api-flow-phase-7-separation-report.md) 2/2. Sex separata åtkomstbeslut och auditposter i OBS-004. En samlad extended-körning återstår. |
+| 7 | `verified` lokalt | [Samlad körning](docs/experiments/001-version-bound-direct-api-flow-phase-7-report.md) gav 35/35 godkända varianter över fem scenarier med omvalidering före stopp. 623 kanalobservationer utan träff. Separat kontroll i 1.0.0 underkände 415 som väntat. [Resultat](docs/experiments/evidence/001-phase-7/phase7-extended-20261214.json). |
 
 Senaste rena core-verifiering var **Fas 6 core closeout 2026-09-10**, run-id
 `phase6-core-a-20260910` och `phase6-core-b-20260910`. Båda manifesten anger
@@ -43,6 +43,33 @@ befintliga kriterier. Extended-scenarier krävs inte för core-exit.
 är bevarade i repot. Paketens äldre `not-classified` avser respektive Fas 1–5-run;
 Fas 6-rapporten och jämförelsen innehåller den samlade klassificeringen.
 Den historiska körningens orakel, parametrar och evidens är oförändrade; arbetskopians experimentkod har därefter ändrats för Fas 7.
+
+## Experiment 002 – isolerat AS-avbrott
+
+[Försöksplan och lokal evidens](docs/experiments/002-as-outage.md),
+2026-12-14. I en separat producent-JVM gav samma ännu giltiga token 200
+och sedan 403 efter lokal policyändring medan AS-processen var stoppad.
+Ett nytt tokenanrop gav transportfel. Efter omstart fungerade nyutgivning
+och läsning igen. Gäller ett kort avbrott med oförändrad signerad metadata.
+
+I [återkallelsetestet](docs/experiments/002-as-revocation.md) 2026-12-14
+gav samma token 200 under AS-avbrottet och 401 med `signing-key-revoked`
+vid 1 000 ms logisk tid efter aktivering av IAM-revision 2. Avslaget
+föregick policyprövning och läsning. Resultatet gäller lokalt levererad
+metadata. Experiment 001:s historik och core-klassificering kvarstår.
+
+Vid [dubbelt avbrott](docs/experiments/002-as-iam-cache.md) 2026-12-14
+var AS stoppad och IAM-källan lokalt otillgänglig. Producenten tillät
+läsning vid 30 000 ms från signerad utgivning och nekade vid 30 001 ms.
+Audit angav `metadata.iam/deny/stale`. DPoP-anropet fick HTTP 401 med
+en Bearer-utmaning.
+
+[Jämförelsen av tre DPoP-anrop](docs/experiments/002-as-error-comparison.md)
+2026-12-14 visade tre avslag före policy och läsning. Klienten fick
+`401 invalid_token` även när IAM-underlaget var för gammalt. Producenten
+registrerade tre olika orsaker i beslutsloggen. Vid felaktig tokensignatur
+saknades motsvarande post i `audit/records`. [Källor och kompatibilitet](docs/research/010-dpop-iam-errors.md)
+beskriver begränsningar och alternativ. Felhantering och kontrakt är oförändrade.
 
 ## Förvaltning 2026-12-12
 
@@ -88,9 +115,11 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
 - Run A:s omedelbara andra stopp gav exit 70 före processhämtning; efterföljande
   kontroll och båda stoppen i B passerade. Evidens och privat cleanup var redan
   klara. Se Fas 6-rapporten för exakt räckvidd; ingen CLI-fix infördes.
-- Lokal JVM, loopback, testdubblar och kontrollerad metadata visar inte
-  process-/maskinisolering, distribuerad konsistens, extern IdP/katalog eller
-  produktions-PKI, skalbarhet och driftsäkerhet. Fas 4:s unavailable är 503;
+- I Experiment 001 delar AS och producent JVM. Experiment 002 skiljer på
+  processerna. Båda använder loopback, samma värd och testdubblar. Kvar att
+  pröva är bland annat isolering mellan värdar, distribuerad konsistens,
+  extern IdP/katalog, produktions-PKI, skalbarhet och driftsäkerhet.
+  Fas 4:s unavailable är 503;
   sena läsoperationer visar inte exactly-once för distribuerade skrivningar.
 - Läckageevidens gäller materialiserade syntetiska canaries och skannade
   kanaler, inte alla kodningar. Oskiljbar timing eller bristande evidens kan
@@ -102,6 +131,6 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
 
 ## Exakt nästa arbete
 
-Föreslagen nästa uppgift är att verifiera alla 35 extended-varianter
-i ett sammanhängande körflöde med separata miljöer och explicita releaser.
-[CURRENT-WORK.md](CURRENT-WORK.md) anger gränser och underlag.
+Nästa förslag är att pröva ett separat felsvar när producenten saknar
+aktuellt IAM-underlag. [CURRENT-WORK.md](CURRENT-WORK.md) anger frågan
+och gränserna.

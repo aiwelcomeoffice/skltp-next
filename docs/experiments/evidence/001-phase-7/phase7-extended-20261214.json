@@ -1,0 +1,125 @@
+{
+  "suiteId" : "phase7-extended-20261214",
+  "sourceCommit" : "ead7c4aa26c9d33110eaace730653cddeb6f9f44",
+  "dirty" : true,
+  "parameterSetId" : "E001-PARAMS-1.0.0",
+  "scenarios" : [ {
+    "runId" : "phase7-extended-20261214-authn",
+    "scenarioId" : "E001-AUTHN-001",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "bad-signature" : "pass",
+      "disallowed-algorithm" : "pass",
+      "expired" : "pass",
+      "missing-jti" : "pass",
+      "not-yet-valid" : "pass",
+      "replayed-jti" : "pass",
+      "wrong-audience" : "pass",
+      "wrong-iss" : "pass",
+      "wrong-sub" : "pass"
+    },
+    "channels" : 198,
+    "hits" : 0,
+    "evidenceSha256" : "9345f8bb019b485f0e2df073a98f302b3733e19d3cea4c5baef68f3eaf604227",
+    "privateRemoved" : true,
+    "status" : "pass"
+  }, {
+    "runId" : "phase7-extended-20261214-dpop",
+    "scenarioId" : "E001-DPOP-001",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "resource-bad-signature" : "pass",
+      "resource-bearer-token-as-dpop" : "pass",
+      "resource-disallowed-algorithm" : "pass",
+      "resource-dpop-token-as-bearer" : "pass",
+      "resource-invalid-time" : "pass",
+      "resource-missing" : "pass",
+      "resource-replayed-jti" : "pass",
+      "resource-wrong-ath" : "pass",
+      "resource-wrong-htm" : "pass",
+      "resource-wrong-htu" : "pass",
+      "resource-wrong-key" : "pass",
+      "token-bad-signature" : "pass",
+      "token-disallowed-algorithm" : "pass",
+      "token-invalid-time" : "pass",
+      "token-missing" : "pass",
+      "token-replayed-jti" : "pass",
+      "token-wrong-htm" : "pass",
+      "token-wrong-htu" : "pass"
+    },
+    "channels" : 396,
+    "hits" : 0,
+    "evidenceSha256" : "eb1e46b2d2225455cddf3cb050d37dba4c99716ec8d39010fa3e26951f11665f",
+    "privateRemoved" : true,
+    "status" : "pass"
+  }, {
+    "runId" : "phase7-extended-20261214-media",
+    "scenarioId" : "E001-CON-003",
+    "releaseVersion" : "1.0.1",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "unacceptable-accept" : "pass",
+      "wrong-content-type" : "pass"
+    },
+    "channels" : 10,
+    "hits" : 0,
+    "evidenceSha256" : "82b657c866c713406053693fbda6bdbcabedb6a6e1a223d7de2dfac830345131",
+    "privateRemoved" : true,
+    "status" : "pass"
+  }, {
+    "runId" : "phase7-extended-20261214-trace",
+    "scenarioId" : "E001-OBS-003",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "all-zero" : "pass",
+      "disallowed-tracestate" : "pass",
+      "malformed" : "pass",
+      "oversized" : "pass"
+    },
+    "channels" : 9,
+    "hits" : 0,
+    "evidenceSha256" : "f0f5a8685a72279d7e16720ff2d7f5f5f5cad44f2ba0fca35b69b49041beb727",
+    "privateRemoved" : true,
+    "status" : "pass"
+  }, {
+    "runId" : "phase7-extended-20261214-separation",
+    "scenarioId" : "E001-OBS-004",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "forged-valid-trace-id" : "pass",
+      "reused-known-trace-id" : "pass"
+    },
+    "channels" : 10,
+    "hits" : 0,
+    "evidenceSha256" : "03234ca02ae35f42a89fd61f7d1fed00c5f4a1bdfa923f51a99c1c64fb1fee4c",
+    "privateRemoved" : true,
+    "status" : "pass"
+  } ],
+  "negativeControl" : {
+    "runId" : "phase7-extended-20261214-control",
+    "scenarioId" : "E001-CON-003",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 1,
+    "validationExit" : 1,
+    "variants" : {
+      "unacceptable-accept" : "pass",
+      "wrong-content-type" : "fail"
+    },
+    "channels" : 10,
+    "hits" : 0,
+    "evidenceSha256" : "d9c49aed8e9ab73bed5818cdc7d902e567bc1bf211fff31e22e7449f1d26abee",
+    "privateRemoved" : true,
+    "status" : "expected-failure"
+  },
+  "passedVariants" : 35,
+  "status" : "pass"
+}

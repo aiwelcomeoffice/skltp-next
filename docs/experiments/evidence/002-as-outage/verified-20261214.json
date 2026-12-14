@@ -1,0 +1,60 @@
+{
+  "runId" : "outage-87dc18f3-35c6-45a2-8797-2d2810b70c3a",
+  "scenarioId" : "E002-AS-001",
+  "release" : "1.0.0",
+  "validator" : "kappa-2.1.1",
+  "asExitedBeforeOfflineChecks" : true,
+  "producerSurvived" : true,
+  "distinctReadProofs" : 4,
+  "requests" : [ {
+    "step" : "issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 66
+  }, {
+    "step" : "before",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 55,
+    "httpStatus" : 200
+  }, {
+    "step" : "offline-issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "transport-error",
+    "durationMillis" : 1
+  }, {
+    "step" : "offline-read",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 21,
+    "httpStatus" : 200
+  }, {
+    "step" : "offline-deny",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 24,
+    "httpStatus" : 403
+  }, {
+    "step" : "reissue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 72
+  }, {
+    "step" : "recovered",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 52,
+    "httpStatus" : 200
+  } ],
+  "policyDecisions" : [ "allow", "allow", "deny", "allow" ],
+  "scannedChannels" : 24,
+  "hits" : 0,
+  "status" : "pass"
+}

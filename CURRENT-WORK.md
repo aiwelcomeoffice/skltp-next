@@ -1,28 +1,26 @@
-# Experiment 001 – samlad körning av extended-scenarierna
+# Nästa experimentförslag – separat felsvar när IAM-underlag saknas
 
-Uppdaterad 2026-12-13. Status `experimental`. Föreslagen nästa uppgift,
-ännu inte påbörjad.
+Uppdaterad 2026-12-14. Status `proposal`.
 
-[OBS-004](docs/experiments/001-version-bound-direct-api-flow-phase-7-separation-report.md)
-verifierade att två externa trace-id:n gav sex separata beslut och auditposter.
-Alla fem scenarier i Fas 7 har nu lokal evidens från separata körningar enligt
-[projektets nuläge](PROJECT-STATE.md).
+[Jämförelsen av DPoP-anrop](docs/experiments/002-as-error-comparison.md)
+visade att gammal IAM-metadata gav samma felkod som en felaktig
+tokensignatur. Klienten saknade en tydlig signal om att en ny
+tokenbegäran inte skulle lösa problemet.
 
 ## Nästa verifierbara fråga
 
-Kan ett gemensamt körflöde enligt [implementationsplanen](docs/experiments/001-version-bound-direct-api-flow-implementation-plan.md)
-köra och omvalidera exakt 35 extended-varianter utan att blanda releaser,
-privat tillstånd eller evidens mellan scenarier?
+Kan producenten markera ett tillfälligt hinder för verifiering med ett
+separat, generiskt tjänstefel som klienten känner igen, utan att röja
+intern metadata eller utlösa ny tokenbegäran, schemabyte eller omförsök?
 
-- Följ [variantregistret](docs/experiments/001-version-bound-direct-api-flow.md#5-scenario--och-förväntansmatris).
-  Använd 1.0.0 för AUTHN, DPoP och OBS, 1.0.1 för CON-003 och parametrar
-  1.0.0. Behåll 415 i 1.0.0 som separat negativ kontroll.
-- Återanvänd [befintliga körkommandon](experiments/001-version-bound-direct-api-flow/README.md).
-  Omvalidera varje scenario före stopp. OBS-004 behöver den avslutade
-  OBS-003-körningens rapport, span och auditposter.
-- Kontrollera att saknade, dubbla eller felaktiga resultat upptäcks, även
-  vid avbrott. Verifiera läckageskanning och städning av privat tillstånd.
-  Kör hela testsviten.
+Utgå från [källor och kompatibilitet](docs/research/010-dpop-iam-errors.md).
+Pröva först i ett isolerat kontraktstest en kandidat med 503 och en
+dokumenterad problemtyp utan autentiseringsutmaning. Jämför med 401 och
+DPoP-utmaning för ogiltigt token. Kontrollera även att ett annat 503-svar
+med fel format inte godkänns som den nya problemtypen. Visa vad dagens
+validerare och klient gör med samma svar. 503 är en lokal hypotes.
 
-Behåll core-orakel, tidsgränser, kontrakt, historisk evidens och befintlig
-core-klassificering. Produktionsbeslut ligger utanför uppgiften.
+Behåll gamla kontrakt, orakel, tidsgränser och evidens. Avgränsa försöket
+till klassificering och kompatibilitet. Håll utebliven auditpost för
+felaktig signatur som en separat öppen fråga. Pröva senare hur ett sådant
+avslag kan registreras utan att tillskriva overifierade identiteter tillit.

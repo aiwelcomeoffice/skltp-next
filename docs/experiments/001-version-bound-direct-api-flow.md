@@ -1,8 +1,8 @@
 # Experiment 001 – Versionsbundet direkt M2M-API-flöde
 
 - **Status:** experimental
-- **Senast sakgranskad:** 2026-08-22; implementationsstatus uppdaterad 2026-12-13
-- **Implementation:** Fas 1 verifierad 2026-08-18, Fas 2 verifierad 2026-08-22, Fas 3 verifierad 2026-09-07 Fas 4 verifierad 2026-09-08 och Fas 5 verifierad 2026-09-08; Fas 6 core closeout verifierad 2026-09-10, core `styrkt`; Fas 7 verifierad i separata lokala körningar enligt [projektets nuläge](../../PROJECT-STATE.md)
+- **Senast sakgranskad:** 2026-08-22; implementationsstatus uppdaterad 2026-12-14
+- **Implementation:** Fas 1 verifierad 2026-08-18, Fas 2 verifierad 2026-08-22, Fas 3 verifierad 2026-09-07 Fas 4 verifierad 2026-09-08 och Fas 5 verifierad 2026-09-08; Fas 6 core closeout verifierad 2026-09-10, core `styrkt`; Fas 7 verifierad i [en samlad lokal körning](001-version-bound-direct-api-flow-phase-7-report.md) med 35/35 godkända varianter
 - **Dokumenttyp:** produkt- och implementationsneutral experimentspecifikation
 - **Styrande underlag:** [Syntes 001](../architecture/001-research-synthesis-and-first-experiment-hypothesis.md)
 

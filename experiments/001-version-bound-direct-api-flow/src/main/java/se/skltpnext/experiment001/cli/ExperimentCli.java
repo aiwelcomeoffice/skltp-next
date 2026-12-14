@@ -52,6 +52,11 @@ public final class ExperimentCli {
         }
         String command = args[0];
         Map<String, String> options = options(Arrays.copyOfRange(args, 1, args.length));
+        if (command.equals("run-suite") && options.containsKey("class")) {
+            require(options, "class", "extended");
+            if (options.size() != 2) throw new IllegalArgumentException("Expected only --class and --run-id");
+            return new ExtendedSuite(required(options, "run-id")).run();
+        }
         if (java.util.Set.of("reset-test-state", "run-scenario", "run-suite", "run-authn-extended",
                 "validate-authn-extended", "run-dpop-extended", "validate-dpop-extended",
                 "run-trace-extended", "validate-trace-extended", "run-separation-extended", "validate-separation-extended",
@@ -335,6 +340,11 @@ public final class ExperimentCli {
                 throw new IllegalStateException("Cannot reset generated runtime state", e);
             }
         }
+        writeFixtures(runtime, runId, release);
+        return 0;
+    }
+
+    static void writeFixtures(Path runtime, String runId, ExperimentRelease release) {
         CryptoMaterial material = CryptoMaterial.generate(runtime);
         TlsMaterial.generate(runtime);
         JsonSupport.writeJson(runtime.resolve("runtime-fixture.json"), Map.of(
@@ -345,7 +355,6 @@ public final class ExperimentCli {
                 "privateState", "target-only",
                 "publicJwkFingerprints", material.publicFingerprints()));
         System.out.println("fixtures: prepared");
-        return 0;
     }
 
     private static int validate(Map<String, String> options) {
@@ -444,6 +453,12 @@ public final class ExperimentCli {
                 }
             });
         }
+        removePrivate(runtime);
+        System.out.println("environment: stopped; private state removed");
+        return 0;
+    }
+
+    static void removePrivate(Path runtime) {
         Path privateDir = runtime.resolve("private");
         if (Files.exists(privateDir)) {
             try {
@@ -452,8 +467,6 @@ public final class ExperimentCli {
                 throw new IllegalStateException("Cannot remove private generated state", e);
             }
         }
-        System.out.println("environment: stopped; private state removed");
-        return 0;
     }
 
     private static RuntimeEnvironment.EnvironmentInfo safeEnvironment(Path runtime) {

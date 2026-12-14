@@ -235,7 +235,8 @@ public final class TelemetryRecorder implements AutoCloseable {
     public void contract(String role, String phase, String result) {
         // Preserve the frozen core evidence format. Each extended read identifies the loaded validator.
         String validator = role.equals("binding") ? "release-contract-binding-1.0.0" : "kappa-2.0.5";
-        if (Set.of("E001-CON-003", "E001-OBS-003", "E001-OBS-004").contains(scenarioId))
+        if (Set.of("E001-CON-003", "E001-OBS-003", "E001-OBS-004",
+                "E002-AS-001", "E002-AS-002", "E002-AS-003", "E002-AS-004").contains(scenarioId))
             validator = ContractValidators.kappaId();
         JsonSupport.appendJsonLine(runtimeRoot.resolve("events/contract/validations.jsonl"), Map.of(
                 "runId", runId,

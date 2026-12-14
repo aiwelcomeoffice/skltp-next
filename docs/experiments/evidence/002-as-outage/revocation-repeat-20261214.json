@@ -1,0 +1,57 @@
+{
+  "runId" : "outage-1cd925ca-5701-4435-911b-d2b2556e271d",
+  "scenarioId" : "E002-AS-002",
+  "release" : "1.0.0",
+  "validator" : "kappa-2.1.1",
+  "asExitedBeforeOfflineChecks" : true,
+  "producerSurvived" : true,
+  "distinctReadProofs" : 3,
+  "requests" : [ {
+    "step" : "issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 83
+  }, {
+    "step" : "before",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 59,
+    "httpStatus" : 200
+  }, {
+    "step" : "offline-issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "transport-error",
+    "durationMillis" : 0
+  }, {
+    "step" : "offline-read",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 22,
+    "httpStatus" : 200
+  }, {
+    "step" : "offline-revoked",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 13,
+    "httpStatus" : 401
+  } ],
+  "policyDecisions" : [ "allow", "allow" ],
+  "revocation" : {
+    "payloadReceived" : false,
+    "reason" : "signing-key-revoked",
+    "metadataAgeMillis" : 1000,
+    "checkpoint" : "producer.token-validation",
+    "auditResult" : "deny",
+    "cacheState" : "invalidated",
+    "iamRevision" : 2,
+    "logicalMillis" : 1000
+  },
+  "scannedChannels" : 19,
+  "hits" : 0,
+  "status" : "pass"
+}

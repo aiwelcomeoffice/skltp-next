@@ -1,0 +1,63 @@
+{
+  "suiteId" : "phase7-stop-20261214",
+  "sourceCommit" : "ead7c4aa26c9d33110eaace730653cddeb6f9f44",
+  "dirty" : true,
+  "parameterSetId" : "E001-PARAMS-1.0.0",
+  "scenarios" : [ {
+    "runId" : "phase7-stop-20261214-authn",
+    "scenarioId" : "E001-AUTHN-001",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "bad-signature" : "pass",
+      "disallowed-algorithm" : "pass",
+      "expired" : "pass",
+      "missing-jti" : "pass",
+      "not-yet-valid" : "pass",
+      "replayed-jti" : "pass",
+      "wrong-audience" : "pass",
+      "wrong-iss" : "pass",
+      "wrong-sub" : "pass"
+    },
+    "channels" : 198,
+    "hits" : 0,
+    "evidenceSha256" : "ffc36c0f547b3523ae36c2c60595d241cd88c56627ab1a6c58e153039ab5f477",
+    "privateRemoved" : true,
+    "status" : "pass"
+  }, {
+    "runId" : "phase7-stop-20261214-dpop",
+    "scenarioId" : "E001-DPOP-001",
+    "releaseVersion" : "1.0.0",
+    "runExit" : 0,
+    "validationExit" : 0,
+    "variants" : {
+      "resource-bad-signature" : "pass",
+      "resource-bearer-token-as-dpop" : "pass",
+      "resource-disallowed-algorithm" : "pass",
+      "resource-dpop-token-as-bearer" : "pass",
+      "resource-invalid-time" : "pass",
+      "resource-missing" : "pass",
+      "resource-replayed-jti" : "pass",
+      "resource-wrong-ath" : "pass",
+      "resource-wrong-htm" : "pass",
+      "resource-wrong-htu" : "pass",
+      "resource-wrong-key" : "pass",
+      "token-bad-signature" : "pass",
+      "token-disallowed-algorithm" : "pass",
+      "token-invalid-time" : "pass",
+      "token-missing" : "pass",
+      "token-replayed-jti" : "pass",
+      "token-wrong-htm" : "pass",
+      "token-wrong-htu" : "pass"
+    },
+    "channels" : 396,
+    "hits" : 0,
+    "evidenceSha256" : "07ee28754774a55fc8e363a0f86df2081c7d2acc470da5410cb0af68540d830a",
+    "privateRemoved" : true,
+    "status" : "pass"
+  } ],
+  "negativeControl" : null,
+  "passedVariants" : 27,
+  "status" : "inconclusive"
+}

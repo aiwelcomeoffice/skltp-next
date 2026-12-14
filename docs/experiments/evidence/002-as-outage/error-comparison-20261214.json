@@ -1,0 +1,107 @@
+{
+  "runId" : "outage-d5d870c3-515e-4bf6-973b-4f2cfbb69d91",
+  "scenarioId" : "E002-AS-004",
+  "release" : "1.0.0",
+  "validator" : "kappa-2.1.1",
+  "asExitedBeforeOfflineChecks" : true,
+  "producerSurvived" : true,
+  "distinctReadProofs" : 6,
+  "requests" : [ {
+    "step" : "issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 98
+  }, {
+    "step" : "before",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 93,
+    "httpStatus" : 200
+  }, {
+    "step" : "offline-issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "transport-error",
+    "durationMillis" : 3
+  }, {
+    "step" : "offline-read",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 37,
+    "httpStatus" : 200
+  }, {
+    "step" : "iam-limit",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 37,
+    "httpStatus" : 200
+  }, {
+    "step" : "bad-signature",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 31,
+    "httpStatus" : 401
+  }, {
+    "step" : "iam-stale",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 19,
+    "httpStatus" : 401
+  }, {
+    "step" : "offline-revoked",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 16,
+    "httpStatus" : 401
+  } ],
+  "policyDecisions" : [ "allow", "allow", "allow" ],
+  "comparison" : {
+    "staleReportedAsInvalidToken" : true,
+    "allDenialsAudited" : false,
+    "allChallengesDpop" : false,
+    "cases" : [ {
+      "ageMillis" : 30000,
+      "problemType" : "urn:skltp-next:experiment-001:error:invalid-token",
+      "payloadReceived" : false,
+      "auditReasons" : [ ],
+      "reason" : "bad-signature",
+      "challengeClass" : "dpop-invalid-token",
+      "iamRevision" : 1,
+      "httpStatus" : 401,
+      "checkpoint" : "producer.token-validation",
+      "step" : "bad-signature"
+    }, {
+      "ageMillis" : 30001,
+      "problemType" : "urn:skltp-next:experiment-001:error:invalid-token",
+      "payloadReceived" : false,
+      "auditReasons" : [ "stale" ],
+      "reason" : "stale",
+      "challengeClass" : "bearer-invalid-token",
+      "iamRevision" : 1,
+      "httpStatus" : 401,
+      "checkpoint" : "metadata.iam",
+      "step" : "iam-stale"
+    }, {
+      "ageMillis" : 1000,
+      "problemType" : "urn:skltp-next:experiment-001:error:invalid-token",
+      "payloadReceived" : false,
+      "auditReasons" : [ "signing-key-revoked" ],
+      "reason" : "signing-key-revoked",
+      "challengeClass" : "dpop-invalid-token",
+      "iamRevision" : 2,
+      "httpStatus" : 401,
+      "checkpoint" : "producer.token-validation",
+      "step" : "offline-revoked"
+    } ]
+  },
+  "scannedChannels" : 19,
+  "hits" : 0,
+  "status" : "pass"
+}

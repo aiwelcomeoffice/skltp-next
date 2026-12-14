@@ -10,13 +10,22 @@ syntetiska harnessen**: två rena oberoende körningar med 66/66 kombinationer
 vardera och validerade evidenspaket. Se
 [core-closeout-rapporten](docs/experiments/001-version-bound-direct-api-flow-phase-6-report.md)
 och [körinstruktionerna](experiments/001-version-bound-direct-api-flow/README.md).
-Fas 7:s `E001-AUTHN-001` och `E001-DPOP-001` har verifierats lokalt.
-[E001-CON-003](docs/experiments/001-version-bound-direct-api-flow-phase-7-media-report.md)
-godkände både 406 och 415 i den separata experimentreleasen 1.0.1.
-Kontrakt 1.0.0 finns kvar som negativ kontroll för 415.
-[E001-OBS-003](docs/experiments/001-version-bound-direct-api-flow-phase-7-trace-report.md)
-klarade alla fyra fallen för extern spårningskontext i 1.0.0.
-[E001-OBS-004](docs/experiments/001-version-bound-direct-api-flow-phase-7-separation-report.md)
-visade separata auditposter och åtkomstbeslut för återanvända och nya
-externa trace-id:n. Alla fem scenarier i Fas 7 är lokalt verifierade i
-separata körningar.
+
+**Fas 7 är verifierad lokalt.** En samlad körning godkände alla 35
+extended-varianter med separat omvalidering för vart och ett av de fem
+scenarierna. 415 ingår i kontrakt 1.0.1. Den negativa kontrollen i 1.0.0
+gav det väntade kontraktsfelet. Se [Fas 7-rapporten](docs/experiments/001-version-bound-direct-api-flow-phase-7-report.md) och
+[körkommandot](experiments/001-version-bound-direct-api-flow/README.md#kör-hela-fas-7).
+
+**[Experiment 002](docs/experiments/002-as-outage.md)** prövar ett verkligt
+processavbrott hos auktorisationsservern. Under avbrottet misslyckades
+ny tokenutgivning. Med ett redan utfärdat token tillät producenten en läsning
+och nekade nästa när lokal policy ändrades. I ett
+[separat återkallelsetest](docs/experiments/002-as-revocation.md) nekade
+producenten samma token redan vid tokenkontrollen efter att en ny
+IAM-revision återkallat signeringsnyckeln. Vid [dubbelt avbrott](docs/experiments/002-as-iam-cache.md)
+tillät producenten läsning vid 30 000 ms IAM-ålder och nekade vid 30 001 ms.
+Gränsen gäller testets lokala profil. En [jämförelse av tre DPoP-anrop](docs/experiments/002-as-error-comparison.md)
+visade att även för gammal IAM-metadata gav `invalid_token` och att
+felaktig tokensignatur saknade en motsvarande auditpost.
+[Kör testerna lokalt](experiments/001-version-bound-direct-api-flow/README.md#experiment-002--isolerat-as-avbrott).

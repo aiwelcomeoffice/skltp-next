@@ -1,0 +1,97 @@
+{
+  "runId" : "outage-8e88fb67-6853-4fa8-a5a5-f6d5898d7c24",
+  "scenarioId" : "E002-AS-003",
+  "release" : "1.0.0",
+  "validator" : "kappa-2.1.1",
+  "asExitedBeforeOfflineChecks" : true,
+  "producerSurvived" : true,
+  "distinctReadProofs" : 4,
+  "requests" : [ {
+    "step" : "issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 87
+  }, {
+    "step" : "before",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 69,
+    "httpStatus" : 200
+  }, {
+    "step" : "offline-issue",
+    "dependency" : "authorization-server",
+    "attempts" : 1,
+    "transport" : "transport-error",
+    "durationMillis" : 2
+  }, {
+    "step" : "offline-read",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 25,
+    "httpStatus" : 200
+  }, {
+    "step" : "iam-limit",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 25,
+    "httpStatus" : 200
+  }, {
+    "step" : "iam-stale",
+    "dependency" : "producer",
+    "attempts" : 1,
+    "transport" : "success",
+    "durationMillis" : 14,
+    "httpStatus" : 401
+  } ],
+  "policyDecisions" : [ "allow", "allow", "allow" ],
+  "iamCache" : {
+    "observations" : [ {
+      "result" : "allow",
+      "revision" : 1,
+      "reason" : "valid",
+      "cacheState" : "miss",
+      "cacheAgeMillis" : 0,
+      "step" : "before",
+      "ageMillis" : 5000
+    }, {
+      "result" : "allow",
+      "revision" : 1,
+      "reason" : "valid",
+      "cacheState" : "hit",
+      "cacheAgeMillis" : 0,
+      "step" : "offline-read",
+      "ageMillis" : 5000
+    }, {
+      "result" : "allow",
+      "revision" : 1,
+      "reason" : "valid",
+      "cacheState" : "source-unavailable",
+      "cacheAgeMillis" : 25000,
+      "step" : "iam-limit",
+      "ageMillis" : 30000
+    }, {
+      "result" : "deny",
+      "revision" : 1,
+      "reason" : "stale",
+      "cacheState" : "source-unavailable",
+      "cacheAgeMillis" : 25001,
+      "step" : "iam-stale",
+      "ageMillis" : 30001
+    } ],
+    "denial" : {
+      "checkpoint" : "metadata.iam",
+      "auditResult" : "deny",
+      "payloadReceived" : false,
+      "additionalReason" : "invalid-credential-or-contract",
+      "reason" : "stale"
+    },
+    "challengeClass" : "bearer-invalid-token"
+  },
+  "scannedChannels" : 19,
+  "hits" : 0,
+  "status" : "pass"
+}
