@@ -1,26 +1,26 @@
-# Nästa experimentförslag – separat felsvar när IAM-underlag saknas
+# Nästa experimentförslag – tidsurval för kontakter och diagnoser
 
-Uppdaterad 2026-12-14. Status `proposal`.
+Uppdaterad 2026-12-19. Status `proposal`.
 
-[Jämförelsen av DPoP-anrop](docs/experiments/002-as-error-comparison.md)
-visade att gammal IAM-metadata gav samma felkod som en felaktig
-tokensignatur. Klienten saknade en tydlig signal om att en ny
-tokenbegäran inte skulle lösa problemet.
+[Inventeringen](docs/research/011-rivta-inventory.md) föreslår B0 och B1.
+[Experiment 003](docs/experiments/003-synthetic-care.md) visade att två
+producenter kan återanvända lokala id:n i ett litet databasprov. Den enkla
+dagsökningen täcker bara en del av [de granskade urvalsreglerna](docs/research/012-rivta-versions.md).
 
 ## Nästa verifierbara fråga
 
-Kan producenten markera ett tillfälligt hinder för verifiering med ett
-separat, generiskt tjänstefel som klienten känner igen, utan att röja
-intern metadata eller utlösa ny tokenbegäran, schemabyte eller omförsök?
+Kan en producent bevara en pågående vårdkontakt som överlappar sökperioden
+och samtidigt utelämna en diagnos vars enskilda tidpunkter alla ligger
+utanför perioden, även när de ligger på var sin sida om den?
 
-Utgå från [källor och kompatibilitet](docs/research/010-dpop-iam-errors.md).
-Pröva först i ett isolerat kontraktstest en kandidat med 503 och en
-dokumenterad problemtyp utan autentiseringsutmaning. Jämför med 401 och
-DPoP-utmaning för ogiltigt token. Kontrollera även att ett annat 503-svar
-med fel format inte godkänns som den nya problemtypen. Visa vad dagens
-validerare och klient gör med samma svar. 503 är en lokal hypotes.
+1. Utgå från två separata minnesdatabaser och [lokala alias](docs/research/013-synthetic-care-data.md).
+   Behåll nuvarande testfall som kontroll. Formulera förväntade svar före
+   frågekoden och ange antaganden om tidszon och gränsdatum.
+2. Pröva överlapp, öppen kontakt, träff enbart vid signering, två
+   tidpunkter på var sin sida, tomt resultat och ofullständigt svar.
+   Kontrollera att en nekad sökning inte läser journaldata.
+3. Redovisa varje förlust vid förenkling och om det finns underlag för
+   ett separat REST/OpenAPI-försök för vårdkontakter.
 
-Behåll gamla kontrakt, orakel, tidsgränser och evidens. Avgränsa försöket
-till klassificering och kompatibilitet. Håll utebliven auditpost för
-felaktig signatur som en separat öppen fråga. Pröva senare hur ett sådant
-avslag kan registreras utan att tillskriva overifierade identiteter tillit.
+Behåll försöket lokalt utan externa testidentiteter, verkliga journaler,
+RIVTA i kärnan eller ändring av Experiment 001 och 002.

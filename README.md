@@ -5,6 +5,18 @@ För fortsatt arbete: läs [AGENTS.md](AGENTS.md),
 [projektets aktuella state](PROJECT-STATE.md) och
 [aktuell arbetsslice](CURRENT-WORK.md) i den ordningen. Följ detaljlänkar vid behov.
 
+[RIVTA-inventering och importordning](docs/research/011-rivta-inventory.md),
+[versionsjämförelse](docs/research/012-rivta-versions.md) och
+[testpersoner och syntetiska vårddata](docs/research/013-synthetic-care-data.md)
+ger underlag för [Experiment 003](docs/experiments/003-synthetic-care.md).
+Kör två lokala testdatabaser utan nät med Python 3.12 och SQLite-stöd.
+
+```sh
+python3 -B -m unittest discover -s experiments/003-synthetic-care -v
+```
+
+Separata källkontroller med nätåtkomst beskrivs i respektive studie.
+
 Experiment 001:s core är avslutat och klassificerat **`styrkt` inom den lokala
 syntetiska harnessen**: två rena oberoende körningar med 66/66 kombinationer
 vardera och validerade evidenspaket. Se

@@ -1,6 +1,6 @@
 # SKLTP Next – operativ state
 
-Uppdaterad: 2026-12-14. Experimentstatus: `experimental`.
+Uppdaterad: 2026-12-19. Experimentstatus: `experimental`.
 Kort ingång till kanoniskt underlag; rapporterna bevarar detaljer och historik.
 
 ## Mål och kunskapsstatus
@@ -71,6 +71,19 @@ registrerade tre olika orsaker i beslutsloggen. Vid felaktig tokensignatur
 saknades motsvarande post i `audit/records`. [Källor och kompatibilitet](docs/research/010-dpop-iam-errors.md)
 beskriver begränsningar och alternativ. Felhantering och kontrakt är oförändrade.
 
+## RIVTA och Experiment 003 – syntetiska vårddata
+
+2026-12-19. [Inventeringen](docs/research/011-rivta-inventory.md)
+grupperar 504 TPDB-rader i 82 domänetiketter. Antalet aktiva nationella
+kontrakt är okänt. [Versionsjämförelsen](docs/research/012-rivta-versions.md)
+motiverar vårdkontakter 3.0 och diagnoser 2.0 som första jämförelse för
+NPÖ och 1177 journal. [Testdatastudien](docs/research/013-synthetic-care-data.md)
+visar överlapp och datumavvikelser i öppna testnummer.
+[Experiment 003](docs/experiments/003-synthetic-care.md) gav 6/6 godkända
+tester i två körningar med lokala alias och två separata minnesdatabaser.
+Tidsurval, komplett åtkomstprövning och extern konformitet återstår.
+Importordningen är ett förslag och databasvalet lokalt för provet.
+
 ## Förvaltning 2026-12-12
 
 Beroenden, byggverktyg och JDK har uppdaterats; en DPoP-gate har korrigerats
@@ -131,6 +144,8 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
 
 ## Exakt nästa arbete
 
-Nästa förslag är att pröva ett separat felsvar när producenten saknar
-aktuellt IAM-underlag. [CURRENT-WORK.md](CURRENT-WORK.md) anger frågan
-och gränserna.
+[CURRENT-WORK.md](CURRENT-WORK.md) föreslår att skilja intervallöverlapp
+för kontakter från enskilda tidpunkter för diagnoser. Det tidigare förslaget
+om separat felsvar för gammal IAM-metadata och den saknade auditposten
+kvarstår som öppna frågor i [Experiment 002](docs/experiments/002-as-error-comparison.md)
+och [felanalysen](docs/research/010-dpop-iam-errors.md).
