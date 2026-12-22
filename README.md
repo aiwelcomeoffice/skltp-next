@@ -30,6 +30,16 @@ python3 -B experiments/003-synthetic-care/verify.py
 
 Separata källkontroller med nätåtkomst beskrivs i respektive studie.
 
+[Experiment 004](docs/experiments/004-contract-register.md) följer 504
+kontraktsrader i 82 domänetiketter. Kör registerkontrollen och testerna
+utan nät eller testpersoner. Lägg till `--name GetCareContacts` eller
+`--row tpdb-49` på första kommandot för att söka.
+
+```sh
+python3 -B experiments/004-contract-register/register.py
+python3 -B -m unittest discover -s experiments/004-contract-register -v
+```
+
 Experiment 001:s core är avslutat och klassificerat **`styrkt` inom den lokala
 syntetiska harnessen**: två rena oberoende körningar med 66/66 kombinationer
 vardera och validerade evidenspaket. Se

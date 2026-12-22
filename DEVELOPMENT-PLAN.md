@@ -13,7 +13,7 @@ från [PROJECT-STATE.md](PROJECT-STATE.md).
 | [Experiment 001](experiments/001-version-bound-direct-api-flow/README.md) | Lokala HTTPS-anrop, discovery, OAuth, kontraktskontroller, fel och telemetri | Köra samma slags kontroller på egna vård-API:er |
 | [Experiment 002](docs/experiments/002-as-error-comparison.md) | Separata processer, avbrott och återkallelse | Pröva felklassificering vid gammal IAM-metadata och saknad auditpost vid felaktig signatur |
 | [Experiment 003](docs/experiments/003-synthetic-care.md) | Två minnesdatabaser, sex kontrollfall, tre verifierade patientalias | Tidsurval, åtkomstbeslut och delsvar |
-| [Inventering](docs/research/011-rivta-inventory.md) | 82 domänetiketter och 504 rader i uttaget 2026-12-19 | Register per rad, version, profil och testresultat |
+| [Kontraktsregister](docs/experiments/004-contract-register.md) | 82 domänetiketter, 504 spårbara rader och fyra profilkandidater | Utred flaggor, kartlägg övriga versioner och verifiera beteenden |
 
 De lokala försöken ger ännu ingen fullständig kontraktstäckning.
 
@@ -66,6 +66,10 @@ för läckage. Publicera bara källrevision, regelversion, fall-id, antal
 och utfall. Vid källändring krävs ny granskning och jämförelse av urvalet.
 
 ## 2. Gör alla kontrakt spårbara
+
+**Radregistret verifierat 2026-12-22.** [Experiment 004](docs/experiments/004-contract-register.md)
+stämde av hela uttaget. 68 rader har granskningsflaggor. Kvar är
+versionsgranskning och beteendetester per profil.
 
 Skapa ett maskinläsbart register i repot. Utgå från
 [domänfördelningen](docs/research/011-domain-batches.csv) och

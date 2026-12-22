@@ -1,0 +1,82 @@
+{
+  "read_on": "2026-12-22",
+  "domains": "https://integrationer.tjansteplattform.se/tpdb/tpdbapi.php/api/v1/domains",
+  "contracts": "https://integrationer.tjansteplattform.se/tpdb/tpdbapi.php/api/v1/contracts",
+  "baseline": "docs/research/011-rivta-inventory.md",
+  "next": "Kontrollera utgivare, fullständig version, domäntagg och tjänsteprofil mot källorna innan ett beteende kopplas till raden.",
+  "rows_sha256": "c1edd4c7f909199d3b549180e1578b2d381bb248919e8157e7d1c33c189ffef6",
+  "checks": {
+    "unresolved-domain": "Kontrollera utgivare och domän mot fastställd release före koppling. Behåll ursprunglig stavning.",
+    "missing-name": "Begär belägg för interaktionens namn i schema och tjänstebeskrivning. Härled det inte ur namespace.",
+    "shared-namespace": "Jämför samtliga käll-id:n med samma namespace mot utgivarens paket och dokumentera eventuell likvärdighet.",
+    "multiple-namespaces": "Jämför prefix, major och ändringsnoteringar mot respektive schema för samma domän, namn och major.",
+    "other-pattern": "Kontrollera faktiskt namespace mot utgivarens schema. Avvikelsen från den lokala mallen kan vara avsiktlig."
+  },
+  "profiles": [
+    {
+      "row_id": "tpdb-49",
+      "publisher": "Inera",
+      "interaction": "GetCareContacts",
+      "version": "3.0",
+      "service": "NPÖ",
+      "role": "producer",
+      "tag": "3.0.13",
+      "revision": "05fd44820485567b91b170e062f308c859cf969d",
+      "basis": "docs/research/012-rivta-versions.md",
+      "status": "untested",
+      "tests": []
+    },
+    {
+      "row_id": "tpdb-49",
+      "publisher": "Inera",
+      "interaction": "GetCareContacts",
+      "version": "3.0",
+      "service": "1177 journal",
+      "role": "producer",
+      "tag": "3.0.13",
+      "revision": "05fd44820485567b91b170e062f308c859cf969d",
+      "basis": "docs/research/012-rivta-versions.md",
+      "status": "untested",
+      "tests": []
+    },
+    {
+      "row_id": "tpdb-36",
+      "publisher": "Inera",
+      "interaction": "GetDiagnosis",
+      "version": "2.0",
+      "service": "NPÖ",
+      "role": "producer",
+      "tag": "3.0.5",
+      "revision": "e91d31d81dfbcd3cb62fd475fcb15b3d6a6783ae",
+      "basis": "docs/research/012-rivta-versions.md",
+      "status": "untested",
+      "tests": []
+    },
+    {
+      "row_id": "tpdb-36",
+      "publisher": "Inera",
+      "interaction": "GetDiagnosis",
+      "version": "2.0",
+      "service": "1177 journal",
+      "role": "producer",
+      "tag": "3.0.5",
+      "revision": "e91d31d81dfbcd3cb62fd475fcb15b3d6a6783ae",
+      "basis": "docs/research/012-rivta-versions.md",
+      "status": "untested",
+      "tests": []
+    }
+  ],
+  "equivalence": {},
+  "outside_tpdb": [
+    {
+      "interaction": "ProcessBiobankSample",
+      "source": "https://bitbucket.org/rivta-domains/riv-application.sbr.biobank.sample/src/HEAD/schemas/interactions/",
+      "next": "Kontrollera om den tillämpningsspecifika domänen har fastställd release och nationell tjänsteprofil."
+    },
+    {
+      "interaction": "GetDispensedDrugs",
+      "source": "https://bitbucket.org/rivta-domains/riv.clinicalprocess.activityprescription.logistics/src/HEAD/schemas/interactions/",
+      "next": "Kontrollera ägare, release och eventuell ersättare innan en koppling görs."
+    }
+  ]
+}

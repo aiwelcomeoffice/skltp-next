@@ -97,6 +97,15 @@ till skilda testpersonnummer från Skatteverkets låsta resurs 1940 före
 databasbygge. Inga socketförsök eller nummerträffar observerades i de
 kontrollerade kanalerna. Andra personroller och årskullar återstår.
 
+## Experiment 004 – kontraktsregister
+
+2026-12-22. [Avstämningen](docs/experiments/004-contract-register.md)
+matchade baslinjen. Samtliga 504 rader i 82 domänetiketter är spårbara,
+68 rader har granskningsflaggor och två namn följs utanför uttaget.
+Två lokala körningar gav 11/11 godkända registertester vardera. De fyra
+profilkandidaterna för kontakter och diagnoser saknar ännu kontraktstester.
+Den totala beteendetäckningen är okänd.
+
 ## Förvaltning 2026-12-12
 
 Beroenden, byggverktyg och JDK har uppdaterats; en DPoP-gate har korrigerats
@@ -157,9 +166,8 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
 
 ## Exakt nästa arbete
 
-[CURRENT-WORK.md](CURRENT-WORK.md) gäller ett lokalt register över alla
-kontraktsrader enligt [steg 2](DEVELOPMENT-PLAN.md#2-gör-alla-kontrakt-spårbara).
-Tidsurval för kontakter och diagnoser ligger kvar i
+[CURRENT-WORK.md](CURRENT-WORK.md) gäller tidsurval för vårdkontakter
+och diagnoser enligt
 [steg 3a](DEVELOPMENT-PLAN.md#3-pröva-första-vårdflödet-från-början-till-slut).
 Förslaget om separat felsvar för gammal IAM-metadata och den saknade auditposten
 kvarstår som öppna frågor i [Experiment 002](docs/experiments/002-as-error-comparison.md)
