@@ -2,6 +2,11 @@
 
 Status `experimental`. Kört 2026-12-19.
 
+**Uppföljning 2026-12-22.** Nedan beskrivs den historiska aliaskörningen.
+För aktuell kod krävs [förberedelse och verifiering av testpersoner](003-verified-test-persons.md#reproduktion)
+före databasbygge. Den nya rapporten redovisar även det ändrade
+återställningsprovet.
+
 ## Hypotes och avgränsning
 
 Med en separat minnesdatabas per producent kan samma lokala id förekomma

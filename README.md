@@ -8,17 +8,24 @@ För fortsatt arbete: läs [AGENTS.md](AGENTS.md),
 Projektets [framtidsmål](FUTURE-GOALS.md) är en helt lokal syntetisk
 testmiljö för alla inventerade kontrakt. [Utvecklingsplanen](DEVELOPMENT-PLAN.md)
 börjar med att verifiera varje testperson mot Skatteverkets öppna testdata.
-Extern anslutning ingår inte. Dagens Experiment 003 använder enbart alias
-och saknar ännu denna verifiering.
+I Experiment 003 är [tre patientalias verifierade](docs/experiments/003-verified-test-persons.md)
+innan någon av de två lokala databaserna skapas.
 
 [RIVTA-inventering och importordning](docs/research/011-rivta-inventory.md),
 [versionsjämförelse](docs/research/012-rivta-versions.md) och
 [testpersoner och syntetiska vårddata](docs/research/013-synthetic-care-data.md)
 ger underlag för [Experiment 003](docs/experiments/003-synthetic-care.md).
-Kör två lokala testdatabaser utan nät med Python 3.12 och SQLite-stöd.
+Med Python 3.12 och SQLite-stöd, förbered först Skatteverkets öppna
+källfil med nätåtkomst. Den sparas utanför Git i `~/.cache/skltp-next/`.
 
 ```sh
-python3 -B -m unittest discover -s experiments/003-synthetic-care -v
+python3 -B experiments/003-synthetic-care/prepare_people.py
+```
+
+Kör sedan testerna lokalt utan nät. Saknad eller ändrad källa stoppar körningen.
+
+```sh
+python3 -B experiments/003-synthetic-care/verify.py
 ```
 
 Separata källkontroller med nätåtkomst beskrivs i respektive studie.

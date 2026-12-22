@@ -12,12 +12,10 @@ från [PROJECT-STATE.md](PROJECT-STATE.md).
 |---|---|---|
 | [Experiment 001](experiments/001-version-bound-direct-api-flow/README.md) | Lokala HTTPS-anrop, discovery, OAuth, kontraktskontroller, fel och telemetri | Köra samma slags kontroller på egna vård-API:er |
 | [Experiment 002](docs/experiments/002-as-error-comparison.md) | Separata processer, avbrott och återkallelse | Pröva felklassificering vid gammal IAM-metadata och saknad auditpost vid felaktig signatur |
-| [Experiment 003](docs/experiments/003-synthetic-care.md) | Två minnesdatabaser, sex kontrollfall, återanvända lokala id:n | Verifierade testpersoner, tidsurval, åtkomstbeslut och delsvar |
+| [Experiment 003](docs/experiments/003-synthetic-care.md) | Två minnesdatabaser, sex kontrollfall, tre verifierade patientalias | Tidsurval, åtkomstbeslut och delsvar |
 | [Inventering](docs/research/011-rivta-inventory.md) | 82 domänetiketter och 504 rader i uttaget 2026-12-19 | Register per rad, version, profil och testresultat |
 
-Experiment 003 använder i dag enbart alias. Det finns ännu ingen verifierad
-koppling till Skatteverkets testpersoner. Befintliga resultat är historiska
-kontroller och ger ingen godkänd kontraktstäckning i den nya miljön.
+De lokala försöken ger ännu ingen fullständig kontraktstäckning.
 
 Första steget ryms i den befintliga utvecklingsmiljön med Python 3.12
 och SQLite. Följ [körguiden](experiments/001-version-bound-direct-api-flow/README.md#prerequisites)
@@ -26,6 +24,10 @@ minnesdatabaser och lokala processer. Varken containrar eller en extern
 databasserver är en förutsättning för planen.
 
 ## 1. Verifiera testpersoner
+
+**Verifierat för tre patienter 2026-12-22.** [Två lokala körningar](docs/experiments/003-verified-test-persons.md)
+gav 17 av 17 godkända tester vardera. Vid nya personroller och årskullar
+måste motsvarande källkontroll och bindning göras för dem.
 
 **Första leverans.** Knyt tre patientalias i Experiment 003 till tre olika
 verifierade testpersoner. Samma person ska kunna förekomma hos båda

@@ -50,10 +50,10 @@ class SyntheticCare(unittest.TestCase):
             for patient, source, ref in [("P2", "S1", "C1"), ("P1", "S3", "C1"),
                                          ("P1", "S1", "missing"), ("unknown", "S1", None)]:
                 with self.assertRaises(sqlite3.IntegrityError), db:
-                    db.execute("INSERT INTO patient VALUES ('TEMP')")
+                    db.execute("INSERT INTO contact VALUES ('P1', 'S1', 'TEMP', '2026-01-05')")
                     db.execute("INSERT INTO diagnosis VALUES (?, ?, 'D3', ?, 'TEST')",
                                (patient, source, ref))
-                self.assertEqual(db.execute("SELECT COUNT(*) FROM patient").fetchone(), (3,))
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM contact").fetchone(), (3,))
 
     def test_rebuild_after_mutation(self):
         with producer("A") as first:

@@ -1,7 +1,10 @@
 """Small, offline research fixture. Each call creates one independent producer."""
 
 from contextlib import contextmanager, closing
+from datetime import date
 import sqlite3
+
+from identities import IdentityError, birth_date, verified_people
 
 SCHEMA = """
 PRAGMA foreign_keys = ON;
@@ -39,13 +42,22 @@ DIAGNOSES = {
 
 @contextmanager
 def producer(key):
-    with closing(sqlite3.connect(":memory:")) as db:
-        db.executescript(SCHEMA)
-        with db:
-            db.executemany("INSERT INTO patient VALUES (?)", [("P1",), ("P2",), ("P3",)])
-            db.executemany("INSERT INTO contact VALUES (?,?,?,?)", CONTACTS[key])
-            db.executemany("INSERT INTO diagnosis VALUES (?,?,?,?,?)", DIAGNOSES[key])
-        yield db
+    with verified_people() as people:
+        contacts = CONTACTS[key]
+        diagnoses = DIAGNOSES[key]
+        if any(row[0] not in people for row in contacts + diagnoses):
+            raise IdentityError("unbound event")
+        for alias, _, _, day in contacts:
+            if date.fromisoformat(day) < birth_date(people[alias]):
+                raise IdentityError("event before birth")
+
+        with closing(sqlite3.connect(":memory:")) as db:
+            db.executescript(SCHEMA)
+            with db:
+                db.executemany("INSERT INTO patient VALUES (?)", [(alias,) for alias in people])
+                db.executemany("INSERT INTO contact VALUES (?,?,?,?)", contacts)
+                db.executemany("INSERT INTO diagnosis VALUES (?,?,?,?,?)", diagnoses)
+            yield db
 
 
 def check_lookup(allowed, source, contact_id):

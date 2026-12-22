@@ -91,6 +91,12 @@ tester i två körningar med lokala alias och två separata minnesdatabaser.
 Tidsurval, komplett åtkomstprövning och extern konformitet återstår.
 Importordningen är ett förslag och databasvalet lokalt för provet.
 
+2026-12-22. [Verifierade testpersoner i Experiment 003](docs/experiments/003-verified-test-persons.md)
+gav 17/17 godkända tester i två lokala körningar. Tre patientalias binds
+till skilda testpersonnummer från Skatteverkets låsta resurs 1940 före
+databasbygge. Inga socketförsök eller nummerträffar observerades i de
+kontrollerade kanalerna. Andra personroller och årskullar återstår.
+
 ## Förvaltning 2026-12-12
 
 Beroenden, byggverktyg och JDK har uppdaterats; en DPoP-gate har korrigerats
@@ -151,9 +157,9 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
 
 ## Exakt nästa arbete
 
-[CURRENT-WORK.md](CURRENT-WORK.md) prioriterar verifierad koppling mellan
-Experiment 003:s tre alias och Skatteverkets testpersoner före nya
-personscenarier. Tidsurval för kontakter och diagnoser ligger kvar i
+[CURRENT-WORK.md](CURRENT-WORK.md) gäller ett lokalt register över alla
+kontraktsrader enligt [steg 2](DEVELOPMENT-PLAN.md#2-gör-alla-kontrakt-spårbara).
+Tidsurval för kontakter och diagnoser ligger kvar i
 [steg 3a](DEVELOPMENT-PLAN.md#3-pröva-första-vårdflödet-från-början-till-slut).
 Förslaget om separat felsvar för gammal IAM-metadata och den saknade auditposten
 kvarstår som öppna frågor i [Experiment 002](docs/experiments/002-as-error-comparison.md)
