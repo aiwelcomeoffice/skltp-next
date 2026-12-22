@@ -33,6 +33,11 @@ Normal läsordning för varje arbetsslice:
 5. Läs historisk research, gamla fasrapporter eller bredare arkitekturdokument
    endast när en konkret osäkerhet kräver det; följ den relevanta källänken.
 
+För fortsatt planering gäller [framtidsmålen](FUTURE-GOALS.md) och
+[utvecklingsplanen](DEVELOPMENT-PLAN.md) för lokal simulering av samtliga
+kontrakt. Genomför tester i repots utvecklingsmiljö utan externa anrop.
+Håll hämtning av offentliga källor och byggberoenden skild från testerna.
+
 Återforska inte rutinmässigt redan verifierat underlag inför varje
 implementationsslice. Gör aktuell research när externa fakta kan ha ändrats
 och påverkar uppgiften, en verklig kunskapslucka identifieras eller ett större
@@ -297,8 +302,13 @@ beroendesårbarheter, SBOM och eventuell imagesignering. Välj konkreta
 mekanismer utifrån verifierade hot och krav, inte som en checklista av
 produkter.
 
-Använd syntetiska och avidentifierade testdata. Logga aldrig credentials,
-tokens eller känsliga payloads. Personuppgifter ska dataminimeras och får bara
+Använd enbart syntetiska testdata. Varje person i nya simuleringar ska ha
+ett verifierat testnummer från Skatteverkets publicerade testdata enligt
+[identitetsregeln](FUTURE-GOALS.md#vad-innebär-en-godkänd-testperson).
+Stoppa vid saknad bindning. Generera inga egna nummer. Använd alias internt
+och håll nummer och kopplingar utanför Git och evidens.
+Logga aldrig credentials, tokens eller känsliga payloads.
+Personuppgifter ska dataminimeras och får bara
 finnas där syfte, skydd och livscykel är dokumenterade.
 
 ## Observability och drift

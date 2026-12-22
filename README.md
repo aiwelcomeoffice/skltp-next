@@ -5,6 +5,12 @@ För fortsatt arbete: läs [AGENTS.md](AGENTS.md),
 [projektets aktuella state](PROJECT-STATE.md) och
 [aktuell arbetsslice](CURRENT-WORK.md) i den ordningen. Följ detaljlänkar vid behov.
 
+Projektets [framtidsmål](FUTURE-GOALS.md) är en helt lokal syntetisk
+testmiljö för alla inventerade kontrakt. [Utvecklingsplanen](DEVELOPMENT-PLAN.md)
+börjar med att verifiera varje testperson mot Skatteverkets öppna testdata.
+Extern anslutning ingår inte. Dagens Experiment 003 använder enbart alias
+och saknar ännu denna verifiering.
+
 [RIVTA-inventering och importordning](docs/research/011-rivta-inventory.md),
 [versionsjämförelse](docs/research/012-rivta-versions.md) och
 [testpersoner och syntetiska vårddata](docs/research/013-synthetic-care-data.md)

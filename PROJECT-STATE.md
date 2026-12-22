@@ -1,9 +1,16 @@
 # SKLTP Next – operativ state
 
-Uppdaterad: 2026-12-19. Experimentstatus: `experimental`.
+Uppdaterad: 2026-12-22. Experimentstatus: `experimental`.
 Kort ingång till kanoniskt underlag; rapporterna bevarar detaljer och historik.
 
 ## Mål och kunskapsstatus
+
+[Framtidsmålet](FUTURE-GOALS.md) är att simulera hela kedjan för alla
+inventerade kontrakt i repot på en utvecklarmaskin. Projektet saknar
+extern miljö och avtal för verkliga API:er. Varje simulerad person ska
+kunna verifieras mot Skatteverkets testdata. [Utvecklingsplanen](DEVELOPMENT-PLAN.md)
+skiljer mellan inventerade rader och verifierade versioner och profiler.
+Full lokal täckning är ett mål. Den har ännu inte uppmätts.
 
 **SKLTP Next-hypotes:** en REST/OpenAPI-konsument kan efter discovery
 (`organisation + API -> endpoint`), etablerad tillit och OAuth M2M anropa
@@ -144,8 +151,10 @@ produktionsprofil och migreringsstrategi är fortsatt öppna.
 
 ## Exakt nästa arbete
 
-[CURRENT-WORK.md](CURRENT-WORK.md) föreslår att skilja intervallöverlapp
-för kontakter från enskilda tidpunkter för diagnoser. Det tidigare förslaget
-om separat felsvar för gammal IAM-metadata och den saknade auditposten
+[CURRENT-WORK.md](CURRENT-WORK.md) prioriterar verifierad koppling mellan
+Experiment 003:s tre alias och Skatteverkets testpersoner före nya
+personscenarier. Tidsurval för kontakter och diagnoser ligger kvar i
+[steg 3a](DEVELOPMENT-PLAN.md#3-pröva-första-vårdflödet-från-början-till-slut).
+Förslaget om separat felsvar för gammal IAM-metadata och den saknade auditposten
 kvarstår som öppna frågor i [Experiment 002](docs/experiments/002-as-error-comparison.md)
 och [felanalysen](docs/research/010-dpop-iam-errors.md).

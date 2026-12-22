@@ -1,26 +1,33 @@
-# Nästa experimentförslag – tidsurval för kontakter och diagnoser
+# Nästa experimentförslag – verifierade testpersoner i Experiment 003
 
-Uppdaterad 2026-12-19. Status `proposal`.
+Uppdaterad 2026-12-22. Status `proposal`.
 
-[Inventeringen](docs/research/011-rivta-inventory.md) föreslår B0 och B1.
-[Experiment 003](docs/experiments/003-synthetic-care.md) visade att två
-producenter kan återanvända lokala id:n i ett litet databasprov. Den enkla
-dagsökningen täcker bara en del av [de granskade urvalsreglerna](docs/research/012-rivta-versions.md).
+[Framtidsmålen](FUTURE-GOALS.md) kräver att varje simulerad person kan
+verifieras mot Skatteverkets testdata. [Experiment 003](docs/experiments/003-synthetic-care.md)
+har tre lokala patientalias och två minnesdatabaser. De sex tidigare
+testerna visar ingen sådan koppling.
 
 ## Nästa verifierbara fråga
 
-Kan en producent bevara en pågående vårdkontakt som överlappar sökperioden
-och samtidigt utelämna en diagnos vars enskilda tidpunkter alla ligger
-utanför perioden, även när de ligger på var sin sida om den?
+Kan vi binda de tre aliasen till tre olika testpersoner ur en granskad
+Skatteverksutgåva, reproducera urvalet utan nät och stoppa ett felaktigt
+urval innan någon journaldata läses eller skapas?
 
-1. Utgå från två separata minnesdatabaser och [lokala alias](docs/research/013-synthetic-care-data.md).
-   Behåll nuvarande testfall som kontroll. Formulera förväntade svar före
-   frågekoden och ange antaganden om tidszon och gränsdatum.
-2. Pröva överlapp, öppen kontakt, träff enbart vid signering, två
-   tidpunkter på var sin sida, tomt resultat och ofullständigt svar.
-   Kontrollera att en nekad sökning inte läser journaldata.
-3. Redovisa varje förlust vid förenkling och om det finns underlag för
-   ett separat REST/OpenAPI-försök för vårdkontakter.
+Följ [steg 1 i utvecklingsplanen](DEVELOPMENT-PLAN.md#1-verifiera-testpersoner).
 
-Behåll försöket lokalt utan externa testidentiteter, verkliga journaler,
-RIVTA i kärnan eller ändring av Experiment 001 och 002.
+1. Granska en avgränsad källa för testpersonnummer med stöd av
+   [testdatastudien](docs/research/013-synthetic-care-data.md). Dokumentera
+   manifest, fasta urvalsregler och separat lokal förberedelse.
+2. Skriv förväntade utfall före implementationen. Verifiera källfil och
+   medlemskap lokalt och bind alias i minnet före databasbygge. Testa
+   otillräckligt urval, saknad eller ändrad fil, otillåten post, fel typ,
+   saknad koppling och dubbel tilldelning.
+3. Kör de sex kontrollerna med verifierade bindningar och de nya fallen
+   två gånger från tomt läge. Kontrollera städning vid fel och att inga
+   nummer eller kopplingar syns i Git, utdata eller evidens. Dokumentera
+   kommandon, resultat och begränsningar.
+
+Ingen extern testtjänst, inga egna nummer eller verkliga personuppgifter.
+Ändra inte Experiment 001 och 002. När underlag saknas ska berört fall
+rapporteras som blockerat. Alias utan bindning får aldrig ge godkänd
+personkontroll.
